@@ -1693,6 +1693,459 @@
       transform-origin: center;
       animation: pulsePin 2s ease-out infinite;
     }
+
+    /* ---------- LOYALTY OFFER (CARTE DE FIDÉLITÉ) ---------- */
+    .loyalty-section {
+      padding: 68px 0;
+      position: relative;
+    }
+
+    .loyalty-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .loyalty-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 22px 0 26px;
+    }
+
+    .loyalty-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .loyalty-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--brass-soft);
+      color: var(--brass);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent);
+    }
+
+    .loyalty-step h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+
+    .loyalty-step p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .loyalty-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .loyalty-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      line-height: 1.6;
+    }
+
+    /* Digital Loyalty Card (Inspired directly by Niagara Café & Boissons printed card) */
+    .loyalty-card-shell {
+      position: relative;
+      border-radius: 24px;
+      padding: 28px 26px 24px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(196, 134, 82, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 86% 85%, rgba(29, 90, 81, 0.22) 0%, transparent 52%),
+        linear-gradient(155deg, #1E1915 0%, #120F0D 58%, #0E0C0A 100%);
+      color: #F4ECE1;
+      border: 1px solid rgba(212, 161, 101, 0.34);
+      box-shadow: 0 26px 56px rgba(18, 13, 10, 0.34), inset 0 1px 0 rgba(255, 232, 204, 0.14);
+      overflow: hidden;
+    }
+
+    .loyalty-card-shell::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 17px;
+      border: 1px solid rgba(212, 161, 101, 0.16);
+      pointer-events: none;
+    }
+
+    .lcard-top {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(212, 161, 101, 0.22);
+    }
+
+    .lcard-cup {
+      color: #E1A972;
+      margin: 0 auto 4px;
+      display: block;
+    }
+
+    .lcard-brand {
+      font-family: var(--font-brand);
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: #E8B580;
+      line-height: 1.05;
+    }
+
+    .lcard-sub {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      letter-spacing: 0.2em;
+      color: rgba(244, 236, 225, 0.78);
+      font-weight: 600;
+    }
+
+    .lcard-sub::before,
+    .lcard-sub::after {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: rgba(225, 169, 114, 0.55);
+    }
+
+    .lcard-motto {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 0.96rem;
+      color: #F6EFE6;
+    }
+
+    .lcard-thanks {
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: rgba(244, 236, 225, 0.68);
+    }
+
+    .lcard-title-row {
+      text-align: center;
+      margin: 18px 0 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .lcard-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #F4ECE1;
+    }
+
+    .lcard-rule {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      color: #E1A972;
+      font-weight: 700;
+    }
+
+    .lcard-rule::before,
+    .lcard-rule::after {
+      content: '';
+      width: 20px;
+      height: 1px;
+      background: rgba(225, 169, 114, 0.6);
+    }
+
+    .stamps-layout {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stamp-btn {
+      aspect-ratio: 1;
+      width: 100%;
+      max-width: 72px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2.5px solid #D99F68;
+      background:
+        radial-gradient(circle at 35% 30%, #E7B887 0%, #C68A52 68%, #9C6432 100%);
+      color: #241810;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: inset 0 2px 5px rgba(255, 240, 214, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .stamp-btn:hover {
+      transform: scale(1.06);
+      filter: brightness(1.06);
+    }
+
+    .stamp-btn.stamped {
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(225, 169, 114, 0.28);
+    }
+
+    .stamp-x {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #1A110B;
+      opacity: 0;
+      transform: scale(0.5) rotate(-8deg);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .stamp-btn.stamped .stamp-num {
+      opacity: 0.16;
+    }
+
+    .stamp-btn.stamped .stamp-x {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .stamp-free {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 2px dashed rgba(225, 169, 114, 0.72);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: #E8B580;
+      transition: all 0.3s ease;
+    }
+
+    .stamp-free.unlocked {
+      border-style: solid;
+      border-color: #46B27E;
+      background: rgba(31, 168, 85, 0.18);
+      color: #8CF0BA;
+      box-shadow: 0 0 0 6px rgba(31, 168, 85, 0.16), 0 10px 28px rgba(31, 168, 85, 0.28);
+      animation: giftPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes giftPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .stamp-free strong {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .stamp-free small {
+      font-size: 0.7rem;
+      opacity: 0.85;
+      line-height: 1.25;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .lcard-progress-wrap {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 161, 101, 0.18);
+      position: relative;
+      z-index: 1;
+    }
+
+    .lcard-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: rgba(244, 236, 225, 0.86);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .lcard-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .lcard-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D99F68 0%, #F1C999 100%);
+      transition: width 0.3s ease;
+    }
+
+    .lcard-bar-fill.full {
+      background: linear-gradient(90deg, #1FA855 0%, #63DB93 100%);
+    }
+
+    .lcard-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lcard-mini-btn {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(212, 161, 101, 0.36);
+      background: rgba(212, 161, 101, 0.12);
+      color: #F0CFA4;
+      transition: all 0.18s ease;
+    }
+
+    .lcard-mini-btn:hover {
+      background: rgba(212, 161, 101, 0.24);
+      color: #fff;
+    }
+
+    .lcard-mini-btn.subtle {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: rgba(244, 236, 225, 0.68);
+    }
+
+    .lcard-claim-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(31, 168, 85, 0.14);
+      border: 1px solid rgba(70, 178, 126, 0.42);
+      text-align: center;
+      display: none;
+    }
+
+    .lcard-claim-box.show {
+      display: block;
+    }
+
+    .lcard-claim-box p {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #A8F4CB;
+      margin-bottom: 10px;
+    }
+
+    .lcard-claim-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .lcard-claim-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #1FA855;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background 0.18s ease;
+    }
+
+    .lcard-claim-btn:hover {
+      background: #198E47;
+    }
+
+    .cart-loyalty-tip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brass-soft);
+      color: var(--ink);
+      border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 980px) {
+      .loyalty-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .loyalty-card-shell {
+        padding: 22px 16px 18px;
+      }
+      .stamps-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .stamps-grid {
+        max-width: 240px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .stamp-free {
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        flex-direction: row;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+      .lcard-claim-btns {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1718,6 +2171,7 @@
         <ul class="nav-links">
           <li><a href="#home" class="active">الرئيسية</a></li>
           <li><a href="#menu">قائمة الطلبات</a></li>
+          <li><a href="#loyalty">عرض الوفاء</a></li>
           <li><a href="#about">عن المقهى</a></li>
           <li><a href="#info">الموقع والأوقات</a></li>
         </ul>
@@ -1763,6 +2217,7 @@
     <div class="mobile-nav" id="mobileNav">
       <a href="#home">الرئيسية</a>
       <a href="#menu">قائمة الطلبات</a>
+      <a href="#loyalty">عرض الوفاء</a>
       <a href="#about">عن المقهى</a>
       <a href="#info">الموقع والأوقات</a>
       <button class="mob-link" id="mobileReserveBtn">حجز طاولة</button>
@@ -1838,19 +2293,17 @@
             </div>
           </div>
 
-          <div class="highlight-item">
-            <span class="highlight-icon">
+          <a href="#loyalty" class="highlight-item" style="border-color:color-mix(in srgb, var(--brass) 45%, var(--border));">
+            <span class="highlight-icon" style="background:var(--brass-soft);color:var(--brass);">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-                <path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-                <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+                <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
               </svg>
             </span>
             <div>
-              <h3>توصيل مجاني</h3>
-              <p>للطلبات ابتداءً من 120 DH</p>
+              <h3>6 قهوات = 1 مجاناً</h3>
+              <p>السابعة أو عصير على اختيارك</p>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -1877,6 +2330,119 @@
         </div>
 
         <div class="menu-grid" id="menuGrid"></div>
+      </div>
+    </section>
+
+    <!-- Loyalty Offer Section (Carte de Fidélité) -->
+    <section class="loyalty-section" id="loyalty">
+      <div class="container">
+        <div class="loyalty-grid">
+          <div>
+            <span class="section-eyebrow">عرض الوفاء • CARTE DE FIDÉLITÉ</span>
+            <h2 class="section-title" style="margin-bottom:12px;font-size:clamp(1.45rem,2.6vw,2.02rem);">اشرب 6 قهوات، وخذ السابعة أو عصير&nbsp;مجاناً</h2>
+            <p class="section-subtitle" style="max-width:540px;">
+              تقديراً لوفائكم الدائم في مقهى <strong>Niagara</strong> بمكناس، كل قهوة تطلبها تمنحك ختماً على بطاقتك — وعند إتمام 6 أختام تختار مشروبك السابع <strong>مجاناً</strong>: قهوة أو عصير طازج على حسب اختيارك!
+            </p>
+
+            <ul class="loyalty-steps">
+              <li class="loyalty-step">
+                <span class="loyalty-step-num tabular">1</span>
+                <div>
+                  <h3>اطلب قهوتك المفضلة</h3>
+                  <p>داخل المقهى أو عبر واتساب، كل مشروب قهوة محسوب نحو مكافأتك.</p>
+                </div>
+              </li>
+              <li class="loyalty-step">
+                <span class="loyalty-step-num tabular">2</span>
+                <div>
+                  <h3>اجمع 6 أختام</h3>
+                  <p>اضغط على الدوائر في البطاقة لتتبع أختامك رقمياً بسهولة على هاتفك.</p>
+                </div>
+              </li>
+              <li class="loyalty-step">
+                <span class="loyalty-step-num tabular">3</span>
+                <div>
+                  <h3>استمتع بمشروبك السابع مجاناً</h3>
+                  <p>اختر هديتك بكل حرية: <strong>قهوة ساخنة أو باردة</strong> أو <strong>عصير من اختيارك</strong>.</p>
+                </div>
+              </li>
+            </ul>
+
+            <div class="loyalty-cta-row">
+              <a class="btn-primary" href="#menu">
+                <span>اطلب قهوتك الآن</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </a>
+              <a class="btn-secondary" id="loyaltyAskWaBtn" href="https://wa.me/212657209613" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FA855" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                <span>اسأل عن البطاقة عبر واتساب</span>
+              </a>
+            </div>
+
+            <div class="loyalty-note">
+              <strong>ملاحظة:</strong> هذا العدّاد الرقمي يساعدك على تتبع أكوابك على هاتفك فقط؛ أما الاستفادة الرسمية من المشروب المجاني فتتم عبر بطاقة الوفاء المختومة لدى الكاشير في مقهى <strong>Niagara — مكناس</strong>.
+            </div>
+          </div>
+
+          <div class="loyalty-card-shell" aria-label="بطاقة الوفاء الرقمية لمقهى Niagara — 6 مشتريات ومشروب مجاني">
+            <div class="lcard-top">
+              <svg class="lcard-cup" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 6c0 2.5-1.6 3.2-1.6 5.5"/>
+                <path d="M20 4.5c0 2.8-1.6 3.8-1.6 6.5"/>
+                <path d="M26 6c0 2.5-1.6 3.2-1.6 5.5"/>
+                <path d="M8 16h20v8c0 5.5-4.5 9-10 9s-10-3.5-10-9v-8Z"/>
+                <path d="M28 18h2.5a3.5 3.5 0 0 1 0 7H28"/>
+                <path d="M6 34.5h24"/>
+              </svg>
+              <div class="lcard-brand">NIAGARA</div>
+              <div class="lcard-sub" dir="ltr">CAFÉ &amp; BOISSONS</div>
+              <p class="lcard-motto" dir="ltr">Votre fidélité nous fait plaisir !</p>
+              <p class="lcard-thanks" dir="ltr">♡ Merci pour votre confiance</p>
+            </div>
+
+            <div class="lcard-title-row">
+              <div class="lcard-title" dir="ltr">CARTE DE FIDÉLITÉ</div>
+              <div class="lcard-rule" dir="ltr">6 ACHATS = 1 GRATUIT</div>
+            </div>
+
+            <div class="stamps-layout">
+              <div class="stamps-grid" id="stampsGrid" role="group" aria-label="أختام بطاقة الوفاء"></div>
+              <div class="stamp-free" id="stampFreeBadge">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                  <path d="M6 2v3M10 2v3M14 2v3"/>
+                </svg>
+                <div>
+                  <strong id="freeTitle">GRATUIT</strong>
+                  <small id="freeSubtitle">قهوة أو عصير مجاناً</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="lcard-progress-wrap">
+              <div class="lcard-progress-meta">
+                <span id="loyaltyProgressText">0 / 6 أختام • باقي 6 مشروبات</span>
+                <span class="tabular" id="loyaltyPctText" style="color:#E8B580;font-weight:700;">0%</span>
+              </div>
+              <div class="lcard-bar">
+                <div class="lcard-bar-fill" id="loyaltyBarFill"></div>
+              </div>
+              <div class="lcard-actions">
+                <button type="button" class="lcard-mini-btn" id="loyaltyAddStampBtn">+ تسجيل كوب قهوة</button>
+                <button type="button" class="lcard-mini-btn subtle" id="loyaltyResetBtn">تصفير العدّاد</button>
+              </div>
+
+              <div class="lcard-claim-box" id="loyaltyClaimBox">
+                <p>مبروك! أكملت 6 أختام — اختر هديتك المجانية:</p>
+                <div class="lcard-claim-btns">
+                  <a class="lcard-claim-btn" id="claimCoffeeWa" href="#" target="_blank" rel="noopener noreferrer">طلب قهوة مجانية</a>
+                  <a class="lcard-claim-btn" id="claimJuiceWa" href="#" target="_blank" rel="noopener noreferrer">طلب عصير مجاني</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2071,6 +2637,7 @@
           <ul>
             <li><a href="#home">الرئيسية</a></li>
             <li><a href="#menu">قائمة الطلبات</a></li>
+            <li><a href="#loyalty">عرض الوفاء (6+1)</a></li>
             <li><a href="#about">عن المقهى</a></li>
             <li><a href="#info">الموقع والأوقات</a></li>
           </ul>
@@ -2824,6 +3391,15 @@
             </div>
           ` : ''}
 
+          ${(() => {
+            const coffeeQty = countCoffeeInItems(state.cart);
+            return coffeeQty > 0 ? `
+              <div class="cart-loyalty-tip">
+                <span style="color:var(--brass);font-size:1rem;">★</span>
+                <span>طلبك يشمل <strong>${coffeeQty}</strong> ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} — لا تنسَ ختم <strong>بطاقة الوفاء</strong> (6 = 1 مجاناً)!</span>
+              </div>` : '';
+          })()}
+
           <div>
             ${state.cart.map((c, idx) => `
               <div class="cart-item">
@@ -3016,6 +3592,11 @@
       if (order.discount > 0) lines.push(`الخصم (${order.promo}): -${fmtRaw(order.discount)}`);
       if (order.delivery > 0) lines.push(`التوصيل: ${fmtRaw(order.delivery)}`);
       lines.push(`الإجمالي المطلوب: ${fmtRaw(order.total)}`);
+      const coffeeQty = countCoffeeInItems(order.items);
+      if (coffeeQty > 0) {
+        lines.push(`------------------`);
+        lines.push(`بطاقة الوفاء: ${coffeeQty} ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} (عرض 6 = السابعة أو عصير مجاناً)`);
+      }
       return {
         text: lines.join('\n'),
         url: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`
@@ -3064,6 +3645,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
             <span>فتح واتساب وإرسال الطلب</span>
           </a>
+          ${countCoffeeInItems(order.items) > 0 ? `<button class="btn-secondary" id="stampOrderBtn" style="width:100%;border-color:color-mix(in srgb, var(--brass) 50%, var(--border));">إضافة ${countCoffeeInItems(order.items)} ختم إلى بطاقتي الرقمية</button>` : ''}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button class="btn-secondary" id="copyWaOrderBtn">نسخ الرسالة</button>
             <button class="btn-primary" id="closeConfirmBtn">تم</button>
@@ -3077,6 +3659,15 @@
         }).catch(() => toast('يمكنك مراجعة طلبك من أيقونة "طلباتي السابقة"'));
       });
       $('#closeConfirmBtn').addEventListener('click', closeAllOverlays);
+      $('#stampOrderBtn')?.addEventListener('click', (e) => {
+        const addCount = countCoffeeInItems(order.items);
+        loyaltyStamps = Math.min(6, loyaltyStamps + addCount);
+        saveLoyalty();
+        renderLoyaltyCard();
+        e.currentTarget.disabled = true;
+        e.currentTarget.textContent = `تم التحديث (${loyaltyStamps}/6 أختام) ✓`;
+        toast(loyaltyStamps === 6 ? 'مبروك! أكملت بطاقة الوفاء 6/6' : `تمت إضافة الأختام — رصيدك الآن ${loyaltyStamps}/6`);
+      });
 
       // Gentle live tracker transition preview
       setTimeout(() => {
@@ -3215,6 +3806,98 @@
         .then(() => toast('تم نسخ عنوان مقهى Niagara ورابط الخريطة'))
         .catch(() => toast(CAFE_ADDRESS));
     });
+
+
+    // ---------- Loyalty Card (6 Coffees = 7th or Juice Free) ----------
+    let loyaltyStamps = 0;
+    try {
+      const savedStamps = parseInt(localStorage.getItem('niagara_loyalty_stamps') || '0', 10);
+      if (!Number.isNaN(savedStamps)) loyaltyStamps = Math.max(0, Math.min(6, savedStamps));
+    } catch (_) {}
+
+    function saveLoyalty() {
+      try { localStorage.setItem('niagara_loyalty_stamps', String(loyaltyStamps)); } catch (_) {}
+    }
+
+    function renderLoyaltyCard() {
+      const grid = $('#stampsGrid');
+      if (!grid) return;
+      grid.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
+        const stamped = num <= loyaltyStamps;
+        return `
+          <button type="button" class="stamp-btn ${stamped ? 'stamped' : ''}" data-stamp="${num}" aria-pressed="${stamped}" aria-label="ختم رقم ${num}">
+            <span class="stamp-num tabular">${num}</span>
+            <span class="stamp-x" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+                <path d="M9 9 L27 27"/>
+                <path d="M26 8 L10 28"/>
+              </svg>
+            </span>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-stamp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = +btn.dataset.stamp;
+          loyaltyStamps = (loyaltyStamps === n) ? n - 1 : n;
+          saveLoyalty();
+          renderLoyaltyCard();
+          if (loyaltyStamps === 6) {
+            toast('مبروك! أكملت 6 أختام — مشروبك السابع أو عصيرك مجاني');
+          }
+        });
+      });
+
+      const remaining = 6 - loyaltyStamps;
+      const pct = Math.round((loyaltyStamps / 6) * 100);
+      $('#loyaltyPctText').textContent = `${pct}%`;
+      $('#loyaltyBarFill').style.width = `${pct}%`;
+      $('#loyaltyBarFill').classList.toggle('full', loyaltyStamps === 6);
+      $('#stampFreeBadge').classList.toggle('unlocked', loyaltyStamps === 6);
+      $('#freeTitle').textContent = loyaltyStamps === 6 ? 'مجاناً الآن!' : 'GRATUIT';
+      $('#freeSubtitle').textContent = loyaltyStamps === 6 ? 'قهوة أو عصير مجاني' : 'قهوة أو عصير مجاناً';
+      $('#loyaltyProgressText').textContent = loyaltyStamps === 6
+        ? '6 / 6 أختام • هديتك جاهزة!'
+        : `${loyaltyStamps} / 6 أختام • باقي ${remaining} ${remaining === 1 ? 'مشروب' : 'مشروبات'}`;
+      $('#loyaltyClaimBox').classList.toggle('show', loyaltyStamps === 6);
+
+      const coffeeMsg = encodeURIComponent('سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من القهوة السابعة المجانية.');
+      const juiceMsg = encodeURIComponent('سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من العصير المجاني.');
+      $('#claimCoffeeWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${coffeeMsg}`;
+      $('#claimJuiceWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${juiceMsg}`;
+
+      const askMsg = encodeURIComponent('سلام مقهى Niagara، بغيت معلومات على بطاقة الوفاء (6 قهوات = 1 مجاناً).');
+      $('#loyaltyAskWaBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${askMsg}`;
+    }
+
+    function countCoffeeInItems(items) {
+      return items.reduce((sum, entry) => {
+        const meta = MENU_ITEMS.find(m => m.id === entry.itemId);
+        return sum + ((meta && (meta.category === 'hot' || meta.category === 'iced')) ? entry.qty : 0);
+      }, 0);
+    }
+
+    $('#loyaltyAddStampBtn')?.addEventListener('click', () => {
+      if (loyaltyStamps < 6) {
+        loyaltyStamps += 1;
+        saveLoyalty();
+        renderLoyaltyCard();
+        toast(loyaltyStamps === 6
+          ? 'مبروك! أكملت 6 أختام — اختر هديتك المجانية الآن'
+          : `تم تسجيل ختم (${loyaltyStamps}/6) في بطاقة الوفاء`);
+      } else {
+        toast('بطاقتك مكتملة (6/6) — اختر هديتك أو صفّر العدّاد لبطاقة جديدة');
+      }
+    });
+
+    $('#loyaltyResetBtn')?.addEventListener('click', () => {
+      loyaltyStamps = 0;
+      saveLoyalty();
+      renderLoyaltyCard();
+      toast('تم تصفير عدّاد بطاقة الوفاء لبطاقة جديدة');
+    });
+
+    renderLoyaltyCard();
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAllOverlays();
