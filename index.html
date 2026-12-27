@@ -4280,6 +4280,7 @@
         });
 
         $('#drawerFoot').innerHTML = `
+          <div id="orderSubmitError" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:11px;background:rgba(179,59,46,0.12);border:1px solid rgba(179,59,46,0.35);color:var(--danger);font-size:0.82rem;font-weight:700;line-height:1.5;word-break:break-word;"></div>
           <div class="summary-lines" style="margin-bottom:12px;">
             <div class="summary-line total" style="border-top:none;padding-top:0;"><span>${t('totalDue')}</span><span class="tabular">${fmt(total)}</span></div>
           </div>
@@ -4341,11 +4342,11 @@
           const supaPayload = {
             order_code: order.id,
             customer_name: name,
-            phone,
+            customer_phone: phone,
             order_type: typeLabel,
             location: loc || null,
             payment_method: payMethod,
-            items: orderItems.map(it => ({
+            items_json: orderItems.map(it => ({
               name: it.name,
               quantity: it.quantity,
               category: it.category,
@@ -4354,22 +4355,49 @@
               options: it.options,
               note: it.note
             })),
-            subtotal,
             delivery_fee: delivery,
-            total,
+            total_dh: total,
             notes: orderItems.filter(it => it.note).map(it => `${it.name}: ${it.note}`).join(' | ') || null,
             status: 'new'
           };
 
+          const errBox = $('#orderSubmitError');
+          if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+          let result = { saved: false, error: null };
           try {
             const sb = await getNiagaraSupa();
-            if (sb && typeof sb.submitOrderWithWhatsapp === 'function') {
-              await sb.submitOrderWithWhatsapp(supaPayload, waUrl);
-            } else {
-              window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (!sb || typeof sb.submitOrderWithWhatsapp !== 'function') {
+              throw new Error('تعذر تحميل وحدة Supabase (niagara-supabase.js)');
             }
-          } catch (_) {
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            result = await sb.submitOrderWithWhatsapp(supaPayload, waUrl);
+          } catch (err) {
+            console.error('[Niagara] Order submit error:', err?.message || err);
+            result = { saved: false, error: err };
+          }
+
+          if (!result.saved) {
+            const errMsg = result.error?.message || String(result.error || 'Unknown error');
+            console.error('[Niagara] Order was NOT saved to Supabase:', errMsg, result.error);
+            if (errBox) {
+              const label = isFr ? 'Échec de l’enregistrement Supabase :' : 'تعذر تسجيل الطلب في قاعدة البيانات:';
+              const manualLabel = isFr ? 'Ouvrir WhatsApp manuellement' : 'إرسال عبر واتساب يدوياً';
+              errBox.innerHTML = '';
+              const txtNode = document.createElement('div');
+              txtNode.textContent = `${label} ${errMsg}`;
+              errBox.appendChild(txtNode);
+              const link = document.createElement('a');
+              link.href = waUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.style.cssText = 'display:inline-block;margin-top:6px;color:#1FA855;text-decoration:underline;font-weight:800;';
+              link.textContent = manualLabel;
+              errBox.appendChild(link);
+              errBox.style.display = 'block';
+            }
+            toast(isFr ? `Erreur Supabase: ${errMsg}` : `خطأ في تسجيل الطلب: ${errMsg}`);
+            submitBtn.disabled = false;
+            return;
           }
 
           state.orders.unshift(order);

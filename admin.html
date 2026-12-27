@@ -1117,7 +1117,7 @@
       const total = state.orders.length;
       const newCount = state.orders.filter(o => (o.status || 'new') === 'new').length;
       const activeCount = state.orders.filter(o => o.status === 'preparing' || o.status === 'ready').length;
-      const revenue = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const revenue = state.orders.reduce((s, o) => s + Number(o.total_dh ?? o.total ?? 0), 0);
 
       $('#ordersCountBadge').textContent = newCount > 0 ? newCount : total;
       $('#kpiTotalOrders').textContent = total;
@@ -1130,7 +1130,7 @@
         const st = o.status || 'new';
         if (state.orderStatusFilter !== 'all' && st !== state.orderStatusFilter) return false;
         if (!q) return true;
-        return [o.customer_name, o.phone, o.order_code, o.location]
+        return [o.customer_name, o.customer_phone || o.phone, o.notes, o.id]
           .some(v => String(v || '').toLowerCase().includes(q));
       });
 
@@ -1141,14 +1141,15 @@
 
       $('#ordersGrid').innerHTML = filtered.map(o => {
         const st = STATUS_LABELS[o.status] ? o.status : 'new';
-        const items = Array.isArray(o.items) ? o.items : [];
-        const waDigits = normalizePhone(o.phone || '').replace(/^\+/, '');
+        const items = Array.isArray(o.items_json ?? o.items) ? (o.items_json ?? o.items) : [];
+        const displayPhone = o.customer_phone || o.phone || '';
+        const waDigits = normalizePhone(displayPhone).replace(/^\+/, '');
         const isFlash = flashId && String(o.id) === String(flashId);
         return `
           <article class="order-card ${st === 'new' ? 'is-new' : ''} ${isFlash ? 'card-flash' : ''}" data-oid="${esc(o.id)}">
             <div class="order-head">
               <div>
-                <div class="order-code tabular" dir="ltr">#${esc(o.order_code || String(o.id).slice(0, 6))}</div>
+                <div class="order-code tabular" dir="ltr">#${esc(String(o.id || '').slice(0, 8))}</div>
                 <div class="order-time">${formatTime(o.created_at)}</div>
               </div>
               <span class="status-badge status-${st}">${STATUS_LABELS[st]}</span>
@@ -1156,9 +1157,9 @@
 
             <div class="order-meta">
               <span><strong>${esc(o.customer_name || 'زبون')}</strong></span>
-              <a href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer" dir="ltr" class="tabular" style="color:var(--teal);font-weight:700;">${esc(o.phone || '')}</a>
-              <span>${esc(o.order_type || '')}${o.location ? ` (${esc(o.location)})` : ''}</span>
-              ${o.payment_method ? `<span>${esc(o.payment_method)}</span>` : ''}
+              <a href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer" dir="ltr" class="tabular" style="color:var(--teal);font-weight:700;">${esc(displayPhone)}</a>
+              <span>${esc(o.order_type || '')}</span>
+              ${o.notes ? `<span style="width:100%;color:var(--brass);font-size:0.8rem;">${esc(o.notes)}</span>` : ''}
             </div>
 
             <ul class="order-items">
@@ -1179,7 +1180,7 @@
             </ul>
 
             <div class="order-foot">
-              <div class="order-total tabular">${fmt(o.total)}</div>
+              <div class="order-total tabular">${fmt(o.total_dh ?? o.total ?? 0)}</div>
               <select class="status-select" data-order-status="${esc(o.id)}" aria-label="تحديث حالة الطلب">
                 <option value="new" ${st === 'new' ? 'selected' : ''}>جديد</option>
                 <option value="preparing" ${st === 'preparing' ? 'selected' : ''}>قيد التحضير</option>
@@ -1198,6 +1199,8 @@
           const { error } = await supabase.from('orders').update({ status: nextStatus }).eq('id', id);
           sel.disabled = false;
           if (error) {
+            console.error('[Niagara Admin] Order status error:', error.message, error);
+            showError('#dashError', `فشل تحديث حالة الطلب: ${error.message}`);
             toast(`فشل تحديث الحالة: ${error.message}`);
             await loadOrders();
             return;
@@ -1211,7 +1214,7 @@
     }
 
     // ---------- Loyalty Cards Rendering & Actions ----------
-    function renderLoyalty(flashId = null) {
+    function renderLoyalty(flashPhone = null) {
       const totalCards = state.loyalty.length;
       const totalStamps = state.loyalty.reduce((s, c) => s + Number(c.stamps_count || 0), 0);
       const totalFree = state.loyalty.reduce((s, c) => s + Number(c.free_drinks_available || 0), 0);
@@ -1239,9 +1242,9 @@
         const stamps = Math.max(0, Math.min(6, Number(c.stamps_count || 0)));
         const free = Math.max(0, Number(c.free_drinks_available || 0));
         const waDigits = normalizePhone(c.phone || '').replace(/^\+/, '');
-        const isFlash = flashId && (String(c.id) === String(flashId) || String(c.phone) === String(flashId));
+        const isFlash = flashPhone && String(c.phone) === String(flashPhone);
         return `
-          <article class="lcard ${isFlash ? 'card-flash' : ''}" data-lid="${esc(c.id)}">
+          <article class="lcard ${isFlash ? 'card-flash' : ''}" data-lphone="${esc(c.phone)}">
             <div class="lcard-head">
               <div>
                 <div class="lcard-name">${esc(c.customer_name || 'زبون')}</div>
@@ -1260,8 +1263,8 @@
             </div>
 
             <div class="lcard-actions">
-              <button class="btn-brass" data-add-stamp="${esc(c.id)}">+1 ختم</button>
-              <button class="btn-success" data-redeem="${esc(c.id)}" ${free <= 0 ? 'disabled' : ''}>صرف مجاني (-1)</button>
+              <button class="btn-brass" data-add-stamp="${esc(c.phone)}">+1 ختم</button>
+              <button class="btn-success" data-redeem="${esc(c.phone)}" ${free <= 0 ? 'disabled' : ''}>صرف مجاني (-1)</button>
             </div>
           </article>`;
       }).join('');
@@ -1274,10 +1277,31 @@
       });
     }
 
-    async function updateLoyaltyStamp(id, btn) {
-      const card = state.loyalty.find(c => String(c.id) === String(id));
+    async function refetchLoyaltyRow(phone) {
+      const { data, error } = await supabase
+        .from('loyalty_cards')
+        .select('*')
+        .eq('phone', phone)
+        .maybeSingle();
+      if (error) {
+        console.error('[Niagara Admin] Re-read loyalty_cards failed:', error.message, error);
+        showError('#dashError', `فشل إعادة قراءة البطاقة (${phone}): ${error.message}`);
+        return null;
+      }
+      if (data) {
+        const idx = state.loyalty.findIndex(c => String(c.phone) === String(phone));
+        if (idx > -1) state.loyalty[idx] = data;
+        else state.loyalty.unshift(data);
+      }
+      return data;
+    }
+
+    async function updateLoyaltyStamp(phone, btn) {
+      const card = state.loyalty.find(c => String(c.phone) === String(phone));
       if (!card) return;
+      showError('#dashError', '');
       btn.disabled = true;
+
       let nextStamps = Number(card.stamps_count || 0) + 1;
       let nextFree = Number(card.free_drinks_available || 0);
       let unlocked = false;
@@ -1286,43 +1310,81 @@
         nextFree += 1;
         unlocked = true;
       }
-      const { data, error } = await supabase
-        .from('loyalty_cards')
-        .update({ stamps_count: nextStamps, free_drinks_available: nextFree })
-        .eq('id', card.id)
-        .select()
-        .single();
-      btn.disabled = false;
-      if (error) {
-        toast(`فشل إضافة الختم: ${error.message}`);
-        return;
+
+      try {
+        const { data, error } = await supabase
+          .from('loyalty_cards')
+          .update({
+            stamps_count: nextStamps,
+            free_drinks_available: nextFree,
+            updated_at: new Date().toISOString()
+          })
+          .eq('phone', card.phone)
+          .select()
+          .single();
+
+        if (error) {
+          console.error('[Niagara Admin] +1 stamp error:', error.message, error);
+          const msg = `فشل إضافة ختم لـ ${card.customer_name || card.phone}: ${error.message}`;
+          showError('#dashError', msg);
+          toast(msg);
+        } else if (data) {
+          const idx = state.loyalty.findIndex(c => String(c.phone) === String(card.phone));
+          if (idx > -1) state.loyalty[idx] = data;
+          toast(unlocked
+            ? `مبروك! حصل ${data.customer_name || card.phone} على مشروب مجاني (+1)`
+            : `تمت إضافة ختم لـ ${data.customer_name || card.phone} (${data.stamps_count}/6)`);
+        }
+      } catch (err) {
+        console.error('[Niagara Admin] +1 stamp exception:', err?.message || err);
+        const msg = `خطأ غير متوقع أثناء إضافة الختم: ${err?.message || err}`;
+        showError('#dashError', msg);
+        toast(msg);
+      } finally {
+        await refetchLoyaltyRow(card.phone);
+        btn.disabled = false;
+        renderLoyalty(card.phone);
       }
-      const idx = state.loyalty.findIndex(c => String(c.id) === String(id));
-      if (idx > -1) state.loyalty[idx] = data || { ...card, stamps_count: nextStamps, free_drinks_available: nextFree };
-      renderLoyalty(card.id);
-      toast(unlocked ? `مبروك! حصل ${card.customer_name} على مشروب مجاني (+1)` : `تمت إضافة ختم لـ ${card.customer_name} (${nextStamps}/6)`);
     }
 
-    async function redeemFreeDrink(id, btn) {
-      const card = state.loyalty.find(c => String(c.id) === String(id));
+    async function redeemFreeDrink(phone, btn) {
+      const card = state.loyalty.find(c => String(c.phone) === String(phone));
       if (!card || Number(card.free_drinks_available || 0) <= 0) return;
+      showError('#dashError', '');
       btn.disabled = true;
       const nextFree = Math.max(0, Number(card.free_drinks_available || 0) - 1);
-      const { data, error } = await supabase
-        .from('loyalty_cards')
-        .update({ free_drinks_available: nextFree })
-        .eq('id', card.id)
-        .select()
-        .single();
-      btn.disabled = false;
-      if (error) {
-        toast(`فشل الصرف: ${error.message}`);
-        return;
+
+      try {
+        const { data, error } = await supabase
+          .from('loyalty_cards')
+          .update({
+            free_drinks_available: nextFree,
+            updated_at: new Date().toISOString()
+          })
+          .eq('phone', card.phone)
+          .select()
+          .single();
+
+        if (error) {
+          console.error('[Niagara Admin] Redeem error:', error.message, error);
+          const msg = `فشل صرف المشروب المجاني لـ ${card.customer_name || card.phone}: ${error.message}`;
+          showError('#dashError', msg);
+          toast(msg);
+        } else if (data) {
+          const idx = state.loyalty.findIndex(c => String(c.phone) === String(card.phone));
+          if (idx > -1) state.loyalty[idx] = data;
+          toast(`تم صرف مشروب مجاني لـ ${data.customer_name || card.phone} (المتبقي: ${data.free_drinks_available})`);
+        }
+      } catch (err) {
+        console.error('[Niagara Admin] Redeem exception:', err?.message || err);
+        const msg = `خطأ غير متوقع أثناء صرف المشروب: ${err?.message || err}`;
+        showError('#dashError', msg);
+        toast(msg);
+      } finally {
+        await refetchLoyaltyRow(card.phone);
+        btn.disabled = false;
+        renderLoyalty(card.phone);
       }
-      const idx = state.loyalty.findIndex(c => String(c.id) === String(id));
-      if (idx > -1) state.loyalty[idx] = data || { ...card, free_drinks_available: nextFree };
-      renderLoyalty(card.id);
-      toast(`تم صرف مشروب مجاني لـ ${card.customer_name}`);
     }
 
     // ---------- Add New Card ----------
@@ -1341,11 +1403,11 @@
         .insert({ customer_name: name, phone, stamps_count: 0, free_drinks_available: 0 })
         .select()
         .single();
-      if (error) return toast(`تعذر إنشاء البطاقة: ${error.message}`);
+      if (error) { console.error('[Niagara Admin] Add card error:', error.message, error); showError('#dashError', `تعذر إنشاء البطاقة: ${error.message}`); return toast(`تعذر إنشاء البطاقة: ${error.message}`); }
       if (data) state.loyalty.unshift(data);
       $('#addCardForm').reset();
       $('#addCardModal').classList.remove('open');
-      renderLoyalty(data?.id);
+      renderLoyalty(data?.phone);
       toast(`تمت إضافة بطاقة الوفاء لـ ${name}`);
     });
 
@@ -1386,15 +1448,15 @@
         .channel('niagara-admin-loyalty')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'loyalty_cards' }, (payload) => {
           if (payload.eventType === 'INSERT' && payload.new) {
-            state.loyalty = [payload.new, ...state.loyalty.filter(c => String(c.id) !== String(payload.new.id))];
-            renderLoyalty(payload.new.id);
-            toast(`بطاقة وفاء جديدة: ${payload.new.customer_name || ''}`);
+            state.loyalty = [payload.new, ...state.loyalty.filter(c => String(c.phone) !== String(payload.new.phone))];
+            renderLoyalty(payload.new.phone);
+            toast(`بطاقة وفاء جديدة: ${payload.new.customer_name || payload.new.phone}`);
           } else if (payload.eventType === 'UPDATE' && payload.new) {
-            const idx = state.loyalty.findIndex(c => String(c.id) === String(payload.new.id));
+            const idx = state.loyalty.findIndex(c => String(c.phone) === String(payload.new.phone));
             if (idx > -1) state.loyalty[idx] = payload.new; else state.loyalty.unshift(payload.new);
-            renderLoyalty(payload.new.id);
+            renderLoyalty(payload.new.phone);
           } else if (payload.eventType === 'DELETE' && payload.old) {
-            state.loyalty = state.loyalty.filter(c => String(c.id) !== String(payload.old.id));
+            state.loyalty = state.loyalty.filter(c => String(c.phone) !== String(payload.old.phone));
             renderLoyalty();
           }
         })

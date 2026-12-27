@@ -8,11 +8,6 @@ export const supabase = (cfg.url && cfg.anonKey)
 
 /**
  * Normalize Moroccan phone numbers to international E.164 format (+212XXXXXXXXX).
- * Examples:
- *   "06 57 20 96 13" -> "+212657209613"
- *   "00212657209613" -> "+212657209613"
- *   "212657209613"   -> "+212657209613"
- *   "+212657209613"  -> "+212657209613"
  */
 export function normalizePhone(raw = '') {
   const cleaned = String(raw).trim().replace(/[^\d+]/g, '');
@@ -37,18 +32,13 @@ export function normalizePhone(raw = '') {
   return cleaned.startsWith('+') ? cleaned : '+' + digits;
 }
 
-/**
- * Build possible stored representations (international + local Moroccan)
- * so lookups match whether records were saved as +2126... or 06...
- */
 function phoneVariants(raw = '') {
   const norm = normalizePhone(raw);
   const set = new Set();
   if (norm) set.add(norm);
   if (norm.startsWith('+212') && norm.length === 13) {
-    const local = '0' + norm.slice(4);
-    set.add(local);
-    set.add(norm.slice(1)); // 2126...
+    set.add('0' + norm.slice(4));
+    set.add(norm.slice(1));
   }
   const rawCompact = String(raw).trim().replace(/\s+/g, '');
   if (rawCompact) set.add(rawCompact);
@@ -56,70 +46,73 @@ function phoneVariants(raw = '') {
 }
 
 /**
- * Save order to Supabase `orders` table first, then always open WhatsApp link
- * inside `finally` even if a network or permission error happens.
+ * Build the exact payload matching the live `public.orders` schema:
+ *   customer_name, customer_phone, order_type, items_json, total_dh, notes, status
+ */
+export function buildOrdersPayload(order = {}) {
+  const items_json = Array.isArray(order.items_json ?? order.items)
+    ? (order.items_json ?? order.items).map((item) => ({
+        name: item.name,
+        quantity: Number(item.quantity ?? item.qty ?? 1),
+        category: item.category || 'other',
+        is_coffee: Boolean(item.is_coffee || item.category === 'hot' || item.category === 'iced'),
+        unit_price: item.unit_price ?? item.unitPrice ?? null,
+        options: item.options || item.optionsSummary || null,
+        note: item.note || null
+      }))
+    : [];
+
+  const noteParts = [];
+  if (order.order_code) noteParts.push(`Ref: #${order.order_code}`);
+  if (order.location) noteParts.push(`Lieu/Table: ${order.location}`);
+  if (order.payment_method) noteParts.push(`Paiement: ${order.payment_method}`);
+  if (order.delivery_fee && Number(order.delivery_fee) > 0) noteParts.push(`Livraison: ${order.delivery_fee} DH`);
+  if (order.notes) noteParts.push(order.notes);
+
+  return {
+    customer_name: String(order.customer_name || order.customer || '').trim(),
+    customer_phone: normalizePhone(order.customer_phone || order.phone || ''),
+    order_type: order.order_type || order.type || 'dinein',
+    items_json,
+    total_dh: Number(order.total_dh ?? order.total ?? 0),
+    notes: noteParts.length ? noteParts.join(' | ') : null,
+    status: order.status || 'new'
+  };
+}
+
+/**
+ * Insert order into `public.orders` matching exact column names.
+ * Does NOT silently open WhatsApp if Supabase insert fails — returns { saved: false, error }.
+ * Opens WhatsApp automatically only when insert succeeds (or caller explicitly opts in).
  */
 export async function submitOrderWithWhatsapp(order = {}, whatsappUrl = '') {
-  let saved = false;
-  let error = null;
-  let data = null;
+  if (!supabase) {
+    const error = new Error('Supabase client is not configured');
+    console.error('[Niagara] orders.insert aborted:', error.message);
+    return { saved: false, data: null, error };
+  }
+
+  const payload = buildOrdersPayload(order);
 
   try {
-    if (!supabase) {
-      throw new Error('Supabase client is not configured');
+    const { data, error } = await supabase.from('orders').insert(payload);
+    if (error) {
+      console.error('[Niagara] supabase.from("orders").insert failed:', error.message, error);
+      return { saved: false, data: null, error };
     }
-
-    const items = Array.isArray(order.items)
-      ? order.items.map((item) => ({
-          name: item.name,
-          quantity: Number(item.quantity ?? item.qty ?? 1),
-          category: item.category || 'other',
-          is_coffee: Boolean(item.is_coffee),
-          unit_price: item.unit_price ?? item.unitPrice ?? null,
-          options: item.options || item.optionsSummary || null,
-          note: item.note || null
-        }))
-      : [];
-
-    const payload = {
-      order_code: order.order_code || order.id || null,
-      customer_name: order.customer_name || order.customer || '',
-      phone: normalizePhone(order.phone || ''),
-      order_type: order.order_type || order.type || 'dinein',
-      location: order.location || null,
-      payment_method: order.payment_method || order.payment || null,
-      items,
-      subtotal: Number(order.subtotal ?? 0),
-      delivery_fee: Number(order.delivery_fee ?? order.delivery ?? 0),
-      total: Number(order.total ?? 0),
-      notes: order.notes || null,
-      status: order.status || 'new'
-    };
-
-    const res = await supabase.from('orders').insert(payload);
-    if (res.error) {
-      error = res.error;
-      console.warn('[Niagara] Order insert failed:', res.error.message);
-    } else {
-      saved = true;
-      data = res.data;
-    }
-  } catch (err) {
-    error = err;
-    console.warn('[Niagara] Order submission error:', err?.message || err);
-  } finally {
     if (whatsappUrl) {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
+    return { saved: true, data, error: null };
+  } catch (err) {
+    console.error('[Niagara] supabase.from("orders").insert exception:', err?.message || err, err);
+    return { saved: false, data: null, error: err };
   }
-
-  return { saved, data, error };
 }
 
 /**
  * Fetch a single customer's loyalty card (read-only) by phone number.
- * Tries optional RPC `get_loyalty_card_by_phone` first (recommended for strict RLS),
- * then falls back to querying `loyalty_cards` directly.
+ * Uses SECURITY DEFINER RPC `get_loyalty_card_by_phone` first, then falls back to `loyalty_cards`.
  */
 export async function fetchCustomerLoyaltyCard(rawPhone = '') {
   const normalized = normalizePhone(rawPhone);
@@ -131,9 +124,8 @@ export async function fetchCustomerLoyaltyCard(rawPhone = '') {
   }
 
   try {
-    // Attempt 1: SECURITY DEFINER RPC (safe with strict RLS on loyalty_cards)
     const rpcRes = await supabase.rpc('get_loyalty_card_by_phone', { p_phone: normalized });
-    if (!rpcRes.error && rpcRes.data) {
+    if (!rpcRes.error && rpcRes.data !== null && rpcRes.data !== undefined) {
       const row = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
       if (row) {
         return {
@@ -149,16 +141,16 @@ export async function fetchCustomerLoyaltyCard(rawPhone = '') {
       return { card: null, error: null };
     }
 
-    // Attempt 2: Direct SELECT (works when anon SELECT policy is enabled)
     const variants = phoneVariants(rawPhone);
     const { data, error } = await supabase
       .from('loyalty_cards')
-      .select('customer_name, phone, stamps_count, free_drinks_available')
+      .select('phone, customer_name, stamps_count, free_drinks_available, total_orders, last_order_at, updated_at')
       .in('phone', variants)
       .limit(1)
       .maybeSingle();
 
     if (error) {
+      console.error('[Niagara] loyalty_cards lookup failed:', error.message, error);
       return { card: null, error };
     }
     if (!data) {
@@ -174,6 +166,7 @@ export async function fetchCustomerLoyaltyCard(rawPhone = '') {
       error: null
     };
   } catch (err) {
+    console.error('[Niagara] fetchCustomerLoyaltyCard exception:', err?.message || err);
     return { card: null, error: err };
   }
 }
