@@ -2146,6 +2146,112 @@
       }
     }
 
+
+    /* ---------- LANG TOGGLE & LTR SUPPORT ---------- */
+    .lang-btn {
+      height: 40px;
+      min-width: 44px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    html[dir="ltr"] .nav-links a::after {
+      transform-origin: left;
+    }
+
+    html[dir="ltr"] .hero-overlay {
+      background: linear-gradient(
+        270deg,
+        rgba(18, 13, 10, 0.16) 0%,
+        rgba(18, 13, 10, 0.52) 48%,
+        rgba(18, 13, 10, 0.90) 100%
+      );
+    }
+
+    html[dir="ltr"] .cart-drawer:not(.open) {
+      transform: translateX(-102%);
+    }
+
+    html[dir="ltr"] .mobile-nav a,
+    html[dir="ltr"] .mobile-nav button.mob-link {
+      text-align: left;
+    }
+
+    html[dir="ltr"] .flip-arrow {
+      transform: scaleX(-1);
+    }
+
+    @media (max-width: 720px) {
+      .lang-btn {
+        height: 36px;
+        min-width: 38px;
+        padding: 0 8px;
+        font-size: 0.78rem;
+        border-radius: 10px;
+      }
+      html[dir="ltr"] .hero-overlay {
+        background: linear-gradient(
+          0deg,
+          rgba(18, 13, 10, 0.90) 0%,
+          rgba(18, 13, 10, 0.65) 55%,
+          rgba(18, 13, 10, 0.28) 100%
+        );
+      }
+    }
+
+    @media (max-width: 400px) {
+      .brand-mark {
+        width: 31px;
+        height: 31px;
+      }
+      .brand-en {
+        font-size: 0.96rem;
+        letter-spacing: 0.08em;
+      }
+      .brand-ar {
+        font-size: 0.66rem;
+      }
+      .header-actions {
+        gap: 4px;
+      }
+      .icon-btn {
+        width: 33px;
+        height: 33px;
+      }
+      .lang-btn {
+        height: 33px;
+        min-width: 34px;
+        padding: 0 6px;
+        font-size: 0.74rem;
+      }
+      .cart-trigger {
+        height: 33px;
+        padding: 0 8px;
+      }
+      .cart-badge {
+        min-width: 19px;
+        height: 19px;
+        font-size: 0.72rem;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2185,6 +2291,8 @@
             <path d="M12 7v5l4 2"/>
           </svg>
         </button>
+
+        <button class="lang-btn" id="langToggle" title="Français / العربية" aria-label="تبديل اللغة / Changer de langue">FR</button>
 
         <button class="icon-btn" id="themeToggle" title="تبديل المظهر" aria-label="تبديل المظهر النهاري أو المسائي">
           <svg id="themeIconMoon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2240,8 +2348,8 @@
             </p>
             <div class="hero-cta-row">
               <a href="#menu" class="btn-primary">
-                <span>تصفح القائمة واطلب</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <span id="heroMenuCtaLabel">تصفح القائمة واطلب</span>
+                <svg class="flip-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m15 18-6-6 6-6"/>
                 </svg>
               </a>
@@ -2250,7 +2358,7 @@
                   <rect width="18" height="18" x="3" y="4" rx="2"/>
                   <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
-                <span>احجز طاولة</span>
+                <span id="heroReserveLabel">احجز طاولة</span>
               </button>
             </div>
           </div>
@@ -2370,12 +2478,12 @@
 
             <div class="loyalty-cta-row">
               <a class="btn-primary" href="#menu">
-                <span>اطلب قهوتك الآن</span>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span id="loyaltyOrderLabel">اطلب قهوتك الآن</span>
+                <svg class="flip-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               </a>
               <a class="btn-secondary" id="loyaltyAskWaBtn" href="https://wa.me/212657209613" target="_blank" rel="noopener noreferrer">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FA855" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-                <span>اسأل عن البطاقة عبر واتساب</span>
+                <span id="loyaltyAskLabel">اسأل عن البطاقة عبر واتساب</span>
               </a>
             </div>
 
@@ -2501,7 +2609,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
             </svg>
-            <span>احجز طاولتك مسبقاً</span>
+            <span id="infoReserveLabel">احجز طاولتك مسبقاً</span>
           </button>
         </div>
 
@@ -2525,7 +2633,7 @@
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
                   </svg>
                 </span>
-                <a href="https://maps.app.goo.gl/Edi6RkpY1WzSz31a8?g_st=ac" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:4px;">زنقة الزيتون (Rue Zitoun)، مكناس، المغرب</a>
+                <a id="infoAddrLink" href="https://maps.app.goo.gl/Edi6RkpY1WzSz31a8?g_st=ac" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:4px;">زنقة الزيتون (Rue Zitoun)، مكناس، المغرب</a>
               </div>
               <div class="contact-row">
                 <span class="contact-ico">
@@ -2541,7 +2649,7 @@
                     <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
                   </svg>
                 </span>
-                <a href="https://wa.me/212657209613" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:#1FA855;">الطلب والاستفسار عبر واتساب (0657209613)</a>
+                <a id="infoWaLink" href="https://wa.me/212657209613" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:#1FA855;">الطلب والاستفسار عبر واتساب (0657209613)</a>
               </div>
             </div>
 
@@ -2572,8 +2680,8 @@
                 <path d="M0 138 H600" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="10 10" opacity="0.8"/>
                 <path d="M378 0 V360" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="10 10" opacity="0.8"/>
                 <!-- Labels -->
-                <text x="480" y="202" text-anchor="middle" fill="var(--teal)" font-size="13" font-weight="700">حي الزيتون</text>
-                <text x="276" y="142" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">زنقة الزيتون — مكناس</text>
+                <text id="mapDistrictText" x="480" y="202" text-anchor="middle" fill="var(--teal)" font-size="13" font-weight="700">حي الزيتون</text>
+                <text id="mapStreetText" x="276" y="142" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">زنقة الزيتون — مكناس</text>
                 <!-- Highlighted Cafe Pin -->
                 <g transform="translate(278, 186)">
                   <circle class="pin-pulse" r="22" fill="var(--teal)" opacity="0.35"/>
@@ -2587,7 +2695,7 @@
             </div>
             <div class="map-footer">
               <div>
-                <h3>زنقة الزيتون (Rue Zitoun) — مكناس</h3>
+                <h3 id="mapFooterHeading">زنقة الزيتون (Rue Zitoun) — مكناس</h3>
                 <p class="tabular" dir="ltr" style="text-align:right;">Café Niagara • VCCQ+Q58</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2595,7 +2703,7 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
                   </svg>
-                  <span>خرائط Google</span>
+                  <span id="openMapsLabel">خرائط Google</span>
                 </a>
                 <button class="btn-secondary" style="padding:10px 14px;font-size:0.88rem;" id="copyAddressBtn">
                   <span>نسخ العنوان</span>
@@ -2656,7 +2764,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 مقهى Niagara. جميع الحقوق محفوظة.</span>
-        <span>كود الخصم التجريبي للطلب الأول: <strong style="color:#E7C28D;letter-spacing:0.06em;">NIAGARA10</strong></span>
+        <span>عرض الوفاء: 6 قهوات = السابعة أو عصير مجاناً</span>
       </div>
     </div>
   </footer>
@@ -2665,7 +2773,7 @@
   <button class="fab-cart" id="fabCartBtn" aria-label="عرض السلة">
     <span style="display:inline-flex;align-items:center;gap:8px;">
       <span class="cart-badge tabular" id="fabCartCount">0</span>
-      <span>عرض سلة الطلبات</span>
+      <span id="fabCartLabel">عرض سلة الطلبات</span>
     </span>
     <span class="tabular" id="fabCartTotal">0 DH</span>
   </button>
@@ -2677,7 +2785,7 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات">
     <div class="drawer-head">
       <h2>
-        <span>سلة الطلبات</span>
+        <span id="cartDrawerTitle">سلة الطلبات</span>
         <span style="font-size:0.84rem;color:var(--muted);font-weight:600;" class="tabular" id="drawerItemCount"></span>
       </h2>
       <button class="icon-btn" id="cartCloseBtn" aria-label="إغلاق السلة">
@@ -2768,7 +2876,7 @@
             <label class="field-label" for="resNote">تفضيل الجلسة (اختياري)</label>
             <input class="field-input" id="resNote" placeholder="مثال: بجانب النافذة، جلسة هادئة للعمل..." />
           </div>
-          <button type="submit" class="btn-whatsapp" style="width:100%;margin-top:6px;">إرسال طلب الحجز عبر واتساب</button>
+          <button type="submit" id="reserveSubmitBtn" class="btn-whatsapp" style="width:100%;margin-top:6px;">إرسال طلب الحجز عبر واتساب</button>
         </form>
       </div>
     </div>
@@ -2967,7 +3075,6 @@
     const CAFE_ADDRESS = 'مقهى Niagara — زنقة الزيتون (Rue Zitoun / VCCQ+Q58)، مكناس، المغرب';
     const FREE_DELIVERY_THRESHOLD = 120;
     const DELIVERY_FEE = 15;
-    const PROMO_CODES = { NIAGARA10: 0.10 };
 
     // State
     let state = {
@@ -2975,10 +3082,10 @@
       search: '',
       cart: [],
       orderType: 'dinein', // dinein | pickup | delivery
-      promo: null,
       checkoutStep: 'cart', // cart | details
       orders: [],
-      theme: 'light'
+      theme: 'light',
+      lang: 'ar'
     };
 
     try {
@@ -2988,11 +3095,552 @@
       if (Array.isArray(savedCart)) state.cart = savedCart;
       if (Array.isArray(savedOrders)) state.orders = savedOrders;
       if (savedTheme === 'dark' || savedTheme === 'light') state.theme = savedTheme;
+      const savedLang = localStorage.getItem('niagara_lang');
+      if (savedLang === 'fr' || savedLang === 'ar') state.lang = savedLang;
+    } catch (_) {}
+
+    let loyaltyStamps = 0;
+    try {
+      const savedStamps = parseInt(localStorage.getItem('niagara_loyalty_stamps') || '0', 10);
+      if (!Number.isNaN(savedStamps)) loyaltyStamps = Math.max(0, Math.min(6, savedStamps));
     } catch (_) {}
 
     const $ = (sel) => document.querySelector(sel);
     const fmt = (n) => `\u2066${Math.round(n)} DH\u2069`;
     const fmtRaw = (n) => `${Math.round(n)} DH`;
+
+    // ---------- Bilingual System (AR / FR) ----------
+    const UI_TEXT = {
+      ar: {
+        docTitle: 'مقهى Niagara — مكناس | قهوة مختصة وطلب عبر واتساب',
+        docDesc: 'مقهى Niagara في مكناس (الزيتون) — قهوة مختصة، مخبوزات طازجة، وطلب سريع عبر واتساب للاستمتاع داخل المقهى، الاستلام، أو التوصيل.',
+        langBtn: 'FR',
+        brandSub: 'مقهى نياغارا',
+        navHome: 'الرئيسية',
+        navMenu: 'قائمة الطلبات',
+        navLoyalty: 'عرض الوفاء',
+        navAbout: 'عن المقهى',
+        navInfo: 'الموقع والأوقات',
+        mobReserve: 'حجز طاولة',
+        mobHistory: 'طلباتي السابقة',
+        cartLabel: 'السلة',
+        heroKicker: 'مكناس — زنقة الزيتون • قهوة مختصة',
+        heroTitleHtml: 'لحظتك الهادئة تبدأ بفنجان من <span style="font-family:var(--font-brand);letter-spacing:0.06em;">Niagara</span>',
+        heroDesc: 'مساحة عصرية تجمع بين عبير القهوة المختصة، المخبوزات الطازجة كل صباح، وأجواء مريحة للقاء أو العمل. اطلب الآن من طاولتك أو للاستلام والتوصيل السريع.',
+        heroCtaMenu: 'تصفح القائمة واطلب',
+        heroCtaReserve: 'احجز طاولة',
+        hl1Title: 'أرابيكا 100%', hl1Desc: 'حبوب مختصة تُحضّر فور الطلب',
+        hl2Title: 'تحضير في 10 دقائق', hl2Desc: 'استلام سريع أو خدمة للطاولة',
+        hl3Title: 'واي فاي وركن عمل', hl3Desc: 'جلسة هادئة ومآخذ كهرباء',
+        hl4Title: '6 قهوات = 1 مجاناً', hl4Desc: 'السابعة أو عصير على اختيارك',
+        menuEyebrow: 'قائمة Niagara',
+        menuTitle: 'اختر طلبك المفضل',
+        menuSubtitle: 'يمكنك إضافة الطلب مباشرة أو الضغط على أي صنف لتخصيص الحجم، نوع الحليب، والسكر.',
+        searchPlaceholder: 'ابحث عن قهوة، موهيتو، كرواسون...',
+        customize: 'تخصيص',
+        add: '+ أضف',
+        emptySearchTitle: 'لم نجد أصنافاً مطابقة لبحثك',
+        emptySearchSub: 'جرّب كلمة أخرى مثل "لاتيه" أو "موهيتو" أو اعرض كل الأصناف.',
+        resetFilter: 'عرض كل القائمة',
+        loyaltyEyebrow: 'عرض الوفاء • CARTE DE FIDÉLITÉ',
+        loyaltyTitleHtml: 'اشرب 6 قهوات، وخذ السابعة أو عصير&nbsp;مجاناً',
+        loyaltySubHtml: 'تقديراً لوفائكم الدائم في مقهى <strong>Niagara</strong> بمكناس، كل قهوة تطلبها تمنحك ختماً على بطاقتك — وعند إتمام 6 أختام تختار مشروبك السابع <strong>مجاناً</strong>: قهوة أو عصير طازج على حسب اختيارك!',
+        ls1Title: 'اطلب قهوتك المفضلة', ls1Desc: 'داخل المقهى أو عبر واتساب، كل مشروب قهوة محسوب نحو مكافأتك.',
+        ls2Title: 'اجمع 6 أختام', ls2Desc: 'اضغط على الدوائر في البطاقة لتتبع أختامك رقمياً بسهولة على هاتفك.',
+        ls3Title: 'استمتع بمشروبك السابع مجاناً', ls3DescHtml: 'اختر هديتك بكل حرية: <strong>قهوة ساخنة أو باردة</strong> أو <strong>عصير من اختيارك</strong>.',
+        loyaltyOrderBtn: 'اطلب قهوتك الآن',
+        loyaltyAskBtn: 'اسأل عن البطاقة عبر واتساب',
+        loyaltyNoteHtml: '<strong>ملاحظة:</strong> هذا العدّاد الرقمي يساعدك على تتبع أكوابك على هاتفك فقط؛ أما الاستفادة الرسمية من المشروب المجاني فتتم عبر بطاقة الوفاء المختومة لدى الكاشير في مقهى <strong>Niagara — مكناس</strong>.',
+        loyaltyAddStamp: '+ تسجيل كوب قهوة',
+        loyaltyReset: 'تصفير العدّاد',
+        loyaltyClaimTitle: 'مبروك! أكملت 6 أختام — اختر هديتك المجانية:',
+        claimCoffee: 'طلب قهوة مجانية',
+        claimJuice: 'طلب عصير مجاني',
+        freeUnlocked: 'مجاناً الآن!',
+        freeSubUnlocked: 'قهوة أو عصير مجاني',
+        freeSubLocked: 'قهوة أو عصير مجاناً',
+        aboutEyebrow: 'قصتنا',
+        aboutTitle: 'بساطة حديثة مستوحاة من هدوء الماء ودفء القهوة',
+        aboutP1Html: 'تأسس مقهى <strong>Niagara</strong> ليكون أكثر من مجرد محطة سريعة للقهوة؛ هو مساحة متوازنة تجمع بين الأصالة المغربية الهادئة، لمسات الزليج الأخضر، والتصميم المعاصر المريح.',
+        aboutP2: 'نختار حبوب الأرابيكا بعناية ونحرص على تحضير كل مشروب بدرجة الحرارة والاستخلاص المثاليين، إلى جانب معجنات طازجة تُخبز صباح كل يوم وحلويات منزلية تناسب كل الأذواق.',
+        stat1Label: 'وصفة مختصة ومميزة',
+        stat2Num: '100%', stat2Label: 'حبوب أرابيكا طازجة',
+        stat3Num: '7 أيام', stat3Label: 'مفتوح طيلة الأسبوع',
+        infoEyebrow: 'معلومات عامة',
+        infoTitle: 'الموقع، أوقات العمل والتواصل',
+        infoSubtitle: 'يسعدنا استقبالكم يومياً في أجواء دافئة ومريحة، أو توصيل طلباتكم لباب منزلكم.',
+        infoReserveBtn: 'احجز طاولتك مسبقاً',
+        daysMonThu: 'الإثنين — الخميس',
+        daysFriSat: 'الجمعة — السبت',
+        daysSun: 'الأحد',
+        addressText: 'زنقة الزيتون (Rue Zitoun)، مكناس، المغرب',
+        waRowText: 'الطلب والاستفسار عبر واتساب (0657209613)',
+        demoNote: 'ملاحظة: أوقات العمل والأسعار في القائمة قابلة للتعديل في أي وقت حسب برنامج مقهى Niagara بمكناس.',
+        mapDistrict: 'حي الزيتون',
+        mapStreet: 'زنقة الزيتون — مكناس',
+        mapHeading: 'زنقة الزيتون (Rue Zitoun) — مكناس',
+        openMaps: 'خرائط Google',
+        copyAddr: 'نسخ العنوان',
+        footerDesc: 'مقهى Niagara بمكناس (زنقة الزيتون) — قهوة مختصة، مخبوزات طازجة، وأجواء هادئة في كل ركن.',
+        footerLinksTitle: 'روابط سريعة',
+        footerServicesTitle: 'خدماتنا',
+        srv1: 'طلب مباشر من الطاولة',
+        srv2: 'استلام سريع (Takeaway)',
+        srv3: 'توصيل للمنازل والمكاتب',
+        srv4: 'حجز طاولات للمجموعات',
+        footerCopy: '© 2026 مقهى Niagara — مكناس. جميع الحقوق محفوظة.',
+        footerTagline: 'عرض الوفاء: 6 قهوات = السابعة أو عصير مجاناً',
+        fabText: 'عرض سلة الطلبات',
+        cartTitle: 'سلة الطلبات',
+        emptyCartTitle: 'سلة الطلبات فارغة',
+        emptyCartSub: 'أضف قهوتك المفضلة أو إحدى معجناتنا الطازجة لتبدأ طلبك.',
+        browseMenu: 'تصفح القائمة',
+        typeDinein: 'داخل المقهى',
+        typePickup: 'استلام سريع',
+        typeDelivery: 'توصيل',
+        freeShipUnlocked: 'مبروك! حصلت على توصيل مجاني',
+        subtotal: 'المجموع الفرعي',
+        deliveryFee: 'رسوم التوصيل',
+        free: 'مجاني',
+        total: 'الإجمالي',
+        totalDue: 'الإجمالي المطلوب',
+        remove: 'حذف',
+        backToCart: 'العودة لمراجعة السلة',
+        orderMethod: 'طريقة الطلب:',
+        nameLabel: 'الاسم الكامل *',
+        namePh: 'أدخل اسمك',
+        nameErr: 'يرجى إدخال اسمك الكامل',
+        phoneLabel: 'رقم الهاتف *',
+        phoneErr: 'يرجى إدخال رقم هاتف صحيح',
+        tableLabel: 'رقم الطاولة *',
+        tablePh: 'مثال: طاولة 5',
+        tableErr: 'يرجى إدخال رقم الطاولة',
+        addrLabel: 'عنوان التوصيل بالتفصيل *',
+        addrPh: 'الحي، الشارع، رقم العمارة أو الشقة...',
+        addrErr: 'يرجى إدخال عنوان التوصيل',
+        payLabel: 'طريقة الدفع',
+        payCash: 'نقداً',
+        payCashFull: 'نقداً عند الاستلام',
+        payCard: 'البطاقة البنكية',
+        submitWa: 'إرسال الطلب عبر واتساب',
+        sizeTitle: 'الحجم', required: 'مطلوب',
+        milkTitle: 'نوع الحليب',
+        sugarTitle: 'مستوى السكر',
+        extrasTitle: 'إضافات اختيارية',
+        itemNoteLabel: 'ملاحظات خاصة (اختياري)',
+        itemNotePh: 'مثال: ثلج قليل، حرارة إضافية، بدون كريمة...',
+        addToCartModal: 'أضف للسلة',
+        stdOrder: 'طلب قياسي',
+        notePrefix: 'ملاحظة',
+        confirmTitle: 'تم استلام طلبك بنجاح!',
+        orderNoLabel: 'رقم الطلب:',
+        etaLabel: 'الوقت المتوقع: 10–15 دقيقة',
+        step1: 'تم الاستلام', step2: 'قيد التحضير', step3: 'جاهز',
+        orderSummary: 'ملخص الطلب',
+        openWaSend: 'فتح واتساب وإرسال الطلب',
+        copyMsg: 'نسخ الرسالة',
+        done: 'تم',
+        resTitle: 'حجز طاولة في Niagara',
+        resNameLabel: 'الاسم الكامل', resNamePh: 'مثال: أمين العمراني',
+        resPhoneLabel: 'رقم الهاتف',
+        resGuestsLabel: 'عدد الأشخاص',
+        resDateLabel: 'التاريخ',
+        resTimeLabel: 'الوقت',
+        resNoteLabel: 'تفضيل الجلسة (اختياري)', resNotePh: 'مثال: بجانب النافذة، جلسة هادئة للعمل...',
+        resSubmit: 'إرسال طلب الحجز عبر واتساب',
+        historyTitle: 'طلباتي السابقة',
+        historyEmptyTitle: 'لا توجد طلبات سابقة بعد',
+        historyEmptySub: 'بعد إتمام أول طلب سيظهر هنا لتسهيل إعادة الطلب.',
+        reorder: 'إعادة الطلب',
+        itemsWord: 'أصناف',
+        guestsOpts: [['2','شخصان (2)'],['3','3 أشخاص'],['4','4 أشخاص'],['6','6 أشخاص'],['8','8 أشخاص+']],
+        timeOpts: [['09:00','09:00 صباحاً'],['11:00','11:00 صباحاً'],['14:00','14:00 زوالاً'],['17:00','17:00 مساءً'],['19:30','19:30 مساءً'],['21:00','21:00 ليلاً']],
+        waAskCard: 'سلام مقهى Niagara، بغيت معلومات على بطاقة الوفاء (6 قهوات = 1 مجاناً).',
+        waClaimCoffee: 'سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من القهوة السابعة المجانية.',
+        waClaimJuice: 'سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من العصير المجاني.',
+      },
+      fr: {
+        docTitle: 'Café Niagara — Meknès | Café de spécialité & Commande WhatsApp',
+        docDesc: 'Café Niagara à Meknès (Zitoun) — café de spécialité, viennoiseries fraîches et commande rapide via WhatsApp sur place, à emporter ou en livraison.',
+        langBtn: 'AR',
+        brandSub: 'Café & Boissons',
+        navHome: 'Accueil',
+        navMenu: 'La Carte',
+        navLoyalty: 'Fidélité',
+        navAbout: 'À propos',
+        navInfo: 'Infos & Lieu',
+        mobReserve: 'Réserver une table',
+        mobHistory: 'Mes commandes',
+        cartLabel: 'Panier',
+        heroKicker: 'Meknès — Rue Zitoun • Café de spécialité',
+        heroTitleHtml: 'Votre pause sereine commence chez <span style="font-family:var(--font-brand);letter-spacing:0.06em;">Niagara</span>',
+        heroDesc: 'Un lieu moderne alliant café de spécialité, viennoiseries fraîches chaque matin et ambiance paisible pour se retrouver ou travailler. Commandez sur place, à emporter ou en livraison.',
+        heroCtaMenu: 'Voir la carte & Commander',
+        heroCtaReserve: 'Réserver une table',
+        hl1Title: '100% Arabica', hl1Desc: 'Grains de spécialité fraîchement extraits',
+        hl2Title: 'Prêt en 10 min', hl2Desc: 'Retrait rapide ou service à table',
+        hl3Title: 'Wi-Fi & Espace travail', hl3Desc: 'Ambiance calme & prises électriques',
+        hl4Title: '6 cafés = 1 gratuit', hl4Desc: 'Le 7e café ou un jus au choix',
+        menuEyebrow: 'La Carte Niagara',
+        menuTitle: 'Choisissez votre boisson',
+        menuSubtitle: 'Ajoutez directement un article ou cliquez dessus pour personnaliser la taille, le lait et le sucre.',
+        searchPlaceholder: 'Rechercher café, mojito, croissant...',
+        customize: 'Personnaliser',
+        add: '+ Ajouter',
+        emptySearchTitle: 'Aucun article trouvé',
+        emptySearchSub: 'Essayez un autre mot comme « latte » ou « mojito », ou affichez toute la carte.',
+        resetFilter: 'Voir toute la carte',
+        loyaltyEyebrow: 'OFFRE FIDÉLITÉ • CARTE DE FIDÉLITÉ',
+        loyaltyTitleHtml: '6 cafés achetés, le 7e ou un jus&nbsp;offert',
+        loyaltySubHtml: 'Merci pour votre fidélité au <strong>Café Niagara</strong> à Meknès ! Chaque café vous rapporte un tampon — au bout de 6 achats, choisissez votre 7e boisson <strong>gratuite</strong> : café ou jus frais au choix.',
+        ls1Title: 'Commandez votre café', ls1Desc: 'Sur place ou via WhatsApp, chaque boisson café compte pour votre récompense.',
+        ls2Title: 'Cumulez 6 tampons', ls2Desc: 'Touchez les cercles de la carte pour suivre facilement votre progression sur votre téléphone.',
+        ls3Title: 'Profitez de la boisson offerte', ls3DescHtml: 'Choisissez librement : <strong>café chaud ou glacé</strong> ou <strong>un jus de votre choix</strong>.',
+        loyaltyOrderBtn: 'Commander un café',
+        loyaltyAskBtn: 'Demander via WhatsApp',
+        loyaltyNoteHtml: '<strong>Note :</strong> Ce compteur numérique vous aide uniquement à suivre vos achats sur votre téléphone ; la boisson gratuite est validée avec la carte tamponnée en caisse au <strong>Café Niagara — Meknès</strong>.',
+        loyaltyAddStamp: '+ Ajouter 1 café',
+        loyaltyReset: 'Réinitialiser',
+        loyaltyClaimTitle: 'Bravo ! 6 tampons complétés — choisissez votre cadeau :',
+        claimCoffee: 'Café gratuit',
+        claimJuice: 'Jus gratuit',
+        freeUnlocked: 'OFFERT !',
+        freeSubUnlocked: 'Café ou jus offert',
+        freeSubLocked: 'Café ou jus offert',
+        aboutEyebrow: 'Notre histoire',
+        aboutTitle: 'Une simplicité moderne inspirée par le calme de l’eau et la chaleur du café',
+        aboutP1Html: 'Le <strong>Café Niagara</strong> a été imaginé comme plus qu’une simple pause café : un espace harmonieux mêlant authenticité marocaine, zellige émeraude et design contemporain.',
+        aboutP2: 'Nous sélectionnons nos grains Arabica avec soin pour une extraction équilibrée, accompagnés de viennoiseries dorées chaque matin et de pâtisseries maison pour toutes les envies.',
+        stat1Label: 'Recettes de spécialité',
+        stat2Num: '100%', stat2Label: 'Grains Arabica frais',
+        stat3Num: '7j/7', stat3Label: 'Ouvert toute la semaine',
+        infoEyebrow: 'Informations',
+        infoTitle: 'Adresse, horaires et contact',
+        infoSubtitle: 'Nous vous accueillons chaque jour dans un cadre chaleureux, ou livrons vos commandes chez vous.',
+        infoReserveBtn: 'Réserver une table',
+        daysMonThu: 'Lundi — Jeudi',
+        daysFriSat: 'Vendredi — Samedi',
+        daysSun: 'Dimanche',
+        addressText: 'Rue Zitoun (VCCQ+Q58), Meknès, Maroc',
+        waRowText: 'Commandes & Infos WhatsApp (0657209613)',
+        demoNote: 'Note : Les horaires et tarifs de la carte peuvent être ajustés à tout moment selon le programme du Café Niagara à Meknès.',
+        mapDistrict: 'Quartier Zitoun',
+        mapStreet: 'Rue Zitoun — Meknès',
+        mapHeading: 'Rue Zitoun — Meknès',
+        openMaps: 'Google Maps',
+        copyAddr: 'Copier l’adresse',
+        footerDesc: 'Café Niagara à Meknès (Rue Zitoun) — café de spécialité, viennoiseries fraîches et ambiance apaisante.',
+        footerLinksTitle: 'Liens rapides',
+        footerServicesTitle: 'Nos services',
+        srv1: 'Commande à table',
+        srv2: 'Retrait rapide (Takeaway)',
+        srv3: 'Livraison domicile & bureau',
+        srv4: 'Réservation de groupes',
+        footerCopy: '© 2026 Café Niagara — Meknès. Tous droits réservés.',
+        footerTagline: 'Fidélité : 6 cafés = le 7e ou un jus offert',
+        fabText: 'Voir le panier',
+        cartTitle: 'Votre panier',
+        emptyCartTitle: 'Votre panier est vide',
+        emptyCartSub: 'Ajoutez votre café préféré ou une viennoiserie fraîche pour commencer.',
+        browseMenu: 'Voir la carte',
+        typeDinein: 'Sur place',
+        typePickup: 'À emporter',
+        typeDelivery: 'Livraison',
+        freeShipUnlocked: 'Bravo ! La livraison est gratuite',
+        subtotal: 'Sous-total',
+        deliveryFee: 'Livraison',
+        free: 'Gratuite',
+        total: 'Total',
+        totalDue: 'Total à payer',
+        remove: 'Supprimer',
+        backToCart: 'Retour au panier',
+        orderMethod: 'Mode de commande :',
+        nameLabel: 'Nom complet *',
+        namePh: 'Entrez votre nom',
+        nameErr: 'Veuillez saisir votre nom complet',
+        phoneLabel: 'Téléphone *',
+        phoneErr: 'Veuillez saisir un numéro valide',
+        tableLabel: 'Numéro de table *',
+        tablePh: 'Ex : Table 5',
+        tableErr: 'Veuillez indiquer le numéro de table',
+        addrLabel: 'Adresse de livraison *',
+        addrPh: 'Quartier, rue, immeuble ou appartement...',
+        addrErr: 'Veuillez indiquer l’adresse de livraison',
+        payLabel: 'Mode de paiement',
+        payCash: 'Espèces',
+        payCashFull: 'Espèces à la livraison / caisse',
+        payCard: 'Carte bancaire',
+        submitWa: 'Envoyer la commande via WhatsApp',
+        sizeTitle: 'Taille', required: 'Requis',
+        milkTitle: 'Type de lait',
+        sugarTitle: 'Niveau de sucre',
+        extrasTitle: 'Suppléments',
+        itemNoteLabel: 'Instructions spéciales (optionnel)',
+        itemNotePh: 'Ex : peu de glaçons, bien chaud, sans crème...',
+        addToCartModal: 'Ajouter au panier',
+        stdOrder: 'Standard',
+        notePrefix: 'Note',
+        confirmTitle: 'Commande enregistrée !',
+        orderNoLabel: 'Commande :',
+        etaLabel: 'Temps estimé : 10–15 min',
+        step1: 'Reçue', step2: 'En préparation', step3: 'Prête',
+        orderSummary: 'Résumé',
+        openWaSend: 'Ouvrir WhatsApp & Envoyer',
+        copyMsg: 'Copier le message',
+        done: 'Fermer',
+        resTitle: 'Réserver une table chez Niagara',
+        resNameLabel: 'Nom complet', resNamePh: 'Ex : Amine El Amrani',
+        resPhoneLabel: 'Téléphone',
+        resGuestsLabel: 'Nombre de personnes',
+        resDateLabel: 'Date',
+        resTimeLabel: 'Heure',
+        resNoteLabel: 'Préférence de place (optionnel)', resNotePh: 'Ex : près de la fenêtre, coin calme...',
+        resSubmit: 'Envoyer la réservation via WhatsApp',
+        historyTitle: 'Mes commandes',
+        historyEmptyTitle: 'Aucune commande précédente',
+        historyEmptySub: 'Vos commandes passées apparaîtront ici pour recommander en un clic.',
+        reorder: 'Recommander',
+        itemsWord: 'articles',
+        guestsOpts: [['2','2 personnes'],['3','3 personnes'],['4','4 personnes'],['6','6 personnes'],['8','8+ personnes']],
+        timeOpts: [['09:00','09:00'],['11:00','11:00'],['14:00','14:00'],['17:00','17:00'],['19:30','19:30'],['21:00','21:00']],
+        waAskCard: 'Bonjour Café Niagara, je souhaite des informations sur la carte de fidélité (6 cafés = 1 gratuit).',
+        waClaimCoffee: 'Bonjour Café Niagara, j’ai complété 6 tampons sur ma carte de fidélité et je souhaite profiter du 7e café gratuit.',
+        waClaimJuice: 'Bonjour Café Niagara, j’ai complété 6 tampons sur ma carte de fidélité et je souhaite profiter du jus gratuit.',
+      }
+    };
+
+    const ITEM_FR = {
+      'cappuccino': { name: 'Cappuccino Artisan', desc: 'Espresso riche avec lait vapeur et mousse veloutée, servi avec latte art.', tag: 'Populaire' },
+      'spanish-latte': { name: 'Spanish Latte Glacé', desc: 'Couches fraîches d’espresso et de lait concentré sucré sur glaçons cristallins.', tag: 'Populaire' },
+      'mint-mojito': { name: 'Mojito Menthe & Citron', desc: 'Menthe fraîche, citron vert, glace pilée et eau pétillante ultra rafraîchissante.', tag: 'Populaire' },
+      'croissant': { name: 'Croissant au Beurre', desc: 'Feuilletage doré et croustillant cuit chaque matin au beurre fin.' },
+      'san-sebastian': { name: 'Cheesecake San Sebastian', desc: 'Part crémeuse caramélisée, servie avec un nappage chocolat noir brillant.', tag: 'Populaire' },
+      'passion-tea': { name: 'Iced Tea Passion', desc: 'Thé glacé préparé chaque jour au fruit de la passion et rondelles d’orange.', tag: 'Nouveau' },
+      'pain-chocolat': { name: 'Pain au Chocolat', desc: 'Pâte feuilletée dorée garnie de deux barres de chocolat noir fondant.' },
+      'moroccan-tea': { name: 'Thé Marocain à la Menthe', desc: 'Thé vert traditionnel infusé à la menthe fraîche, sucré selon votre envie.' },
+      'cold-brew': { name: 'Cold Brew Niagara', desc: 'Café infusé à froid pendant 18h, doux, équilibré et peu acide.', tag: 'Nouveau' },
+      'espresso': { name: 'Espresso Niagara', desc: 'Double shot intense d’Arabica fraîchement torréfié aux notes chocolatées.' },
+      'caramel-macchiato': { name: 'Iced Caramel Macchiato', desc: 'Lait froid velouté, espresso frais et touche de caramel beurre salé.' },
+      'vanilla-latte': { name: 'Latte Vanille', desc: 'Espresso doux, lait chaud onctueux et extrait naturel de vanille.' }
+    };
+
+    const CAT_FR = {
+      all: 'Tout',
+      hot: 'Cafés chauds',
+      iced: 'Boissons froides',
+      refresh: 'Mojito & Thé',
+      bakery: 'Petit-déj & Viennoiseries',
+      dessert: 'Desserts'
+    };
+
+    const SIZE_FR = { sm: 'Petit', md: 'Moyen', lg: 'Grand' };
+    const MILK_FR = { regular: 'Lait normal', oat: 'Lait d’avoine', almond: 'Lait d’amande' };
+    const SUGAR_FR = { none: 'Sans sucre', low: 'Peu sucré', normal: 'Sucre normal' };
+    const EXTRA_FR = { shot: 'Shot espresso +', vanilla: 'Sirop vanille', caramel: 'Sauce caramel' };
+
+    function t(key) {
+      return (UI_TEXT[state.lang] && UI_TEXT[state.lang][key] !== undefined)
+        ? UI_TEXT[state.lang][key]
+        : UI_TEXT.ar[key];
+    }
+
+    function catLabel(c) {
+      return state.lang === 'fr' ? (CAT_FR[c.id] || c.label) : c.label;
+    }
+
+    function itemInfo(item) {
+      if (state.lang === 'fr' && ITEM_FR[item.id]) {
+        const f = ITEM_FR[item.id];
+        return {
+          name: f.name,
+          desc: f.desc,
+          tag: item.tag ? { ...item.tag, text: f.tag || item.tag.text } : null
+        };
+      }
+      return { name: item.name, desc: item.desc, tag: item.tag };
+    }
+
+    function buildOptionsLabel(meta) {
+      if (!meta) return t('stdOrder');
+      if (meta.customizable === 'food') return t('stdOrder');
+      const parts = [];
+      if (meta.sizeId) {
+        const sz = SIZES.find(s => s.id === meta.sizeId);
+        if (sz) parts.push(state.lang === 'fr' ? SIZE_FR[sz.id] : `حجم ${sz.label}`);
+      }
+      if (meta.customizable === 'drink' && meta.milkId) {
+        const mk = MILKS.find(m => m.id === meta.milkId);
+        if (mk) parts.push(state.lang === 'fr' ? MILK_FR[mk.id] : mk.label);
+      }
+      if (meta.sugarId) {
+        const sg = SUGARS.find(s => s.id === meta.sugarId);
+        if (sg) parts.push(state.lang === 'fr' ? SUGAR_FR[sg.id] : sg.label);
+      }
+      if (meta.extraIds && meta.extraIds.length) {
+        const exNames = meta.extraIds.map(id => {
+          const ex = EXTRAS.find(e => e.id === id);
+          return ex ? (state.lang === 'fr' ? EXTRA_FR[ex.id] : ex.label) : '';
+        }).filter(Boolean);
+        if (exNames.length) parts.push(`+ ${exNames.join(state.lang === 'fr' ? ', ' : '، ')}`);
+      }
+      return parts.join(' • ') || t('stdOrder');
+    }
+
+    function entryName(entry) {
+      const item = MENU_ITEMS.find(m => m.id === entry.itemId);
+      return item ? itemInfo(item).name : entry.name;
+    }
+
+    function entryOptions(entry) {
+      if (entry.meta) return buildOptionsLabel(entry.meta);
+      return entry.optionsSummary || t('stdOrder');
+    }
+
+    function setElText(sel, val) { const el = $(sel); if (el) el.textContent = val; }
+    function setElHtml(sel, val) { const el = $(sel); if (el) el.innerHTML = val; }
+
+    function applyLanguage(lang) {
+      state.lang = (lang === 'fr') ? 'fr' : 'ar';
+      const isFr = state.lang === 'fr';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isFr ? 'ltr' : 'rtl';
+      document.title = t('docTitle');
+      const md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute('content', t('docDesc'));
+      try { localStorage.setItem('niagara_lang', state.lang); } catch (_) {}
+
+      setElText('#langToggle', t('langBtn'));
+      document.querySelectorAll('.brand-ar').forEach(el => { el.textContent = t('brandSub'); });
+
+      // Nav links
+      const navMap = { '#home': 'navHome', '#menu': 'navMenu', '#loyalty': 'navLoyalty', '#about': 'navAbout', '#info': 'navInfo' };
+      Object.entries(navMap).forEach(([href, key]) => {
+        document.querySelectorAll(`.nav-links a[href="${href}"], .mobile-nav a[href="${href}"], .footer-col a[href="${href}"]`)
+          .forEach(a => { a.textContent = (href === '#loyalty' && a.closest('.footer-col')) ? (isFr ? 'Fidélité (6+1)' : 'عرض الوفاء (6+1)') : t(key); });
+      });
+      setElText('#mobileReserveBtn', t('mobReserve'));
+      setElText('#mobileHistoryBtn', t('mobHistory'));
+      setElText('.cart-label', t('cartLabel'));
+
+      // Hero
+      setElText('.hero-kicker', t('heroKicker'));
+      setElHtml('.hero-title', t('heroTitleHtml'));
+      setElText('.hero-desc', t('heroDesc'));
+      setElText('#heroMenuCtaLabel', t('heroCtaMenu'));
+      setElText('#heroReserveLabel', t('heroCtaReserve'));
+
+      const hls = document.querySelectorAll('.highlights-strip .highlight-item');
+      const hlKeys = [['hl1Title','hl1Desc'],['hl2Title','hl2Desc'],['hl3Title','hl3Desc'],['hl4Title','hl4Desc']];
+      hls.forEach((el, i) => {
+        if (!hlKeys[i]) return;
+        const h = el.querySelector('h3'), p = el.querySelector('p');
+        if (h) h.textContent = t(hlKeys[i][0]);
+        if (p) p.textContent = t(hlKeys[i][1]);
+      });
+
+      // Menu head
+      setElText('#menu .section-eyebrow', t('menuEyebrow'));
+      setElText('#menu .section-title', t('menuTitle'));
+      setElText('#menu .section-subtitle', t('menuSubtitle'));
+      const ms = $('#menuSearch'); if (ms) ms.placeholder = t('searchPlaceholder');
+
+      // Loyalty
+      setElText('#loyalty .section-eyebrow', t('loyaltyEyebrow'));
+      setElHtml('#loyalty .section-title', t('loyaltyTitleHtml'));
+      setElHtml('#loyalty .section-subtitle', t('loyaltySubHtml'));
+      const lsteps = document.querySelectorAll('.loyalty-step');
+      const lsKeys = [['ls1Title','ls1Desc'],['ls2Title','ls2Desc'],['ls3Title','ls3DescHtml']];
+      lsteps.forEach((el, i) => {
+        if (!lsKeys[i]) return;
+        const h = el.querySelector('h3'), p = el.querySelector('p');
+        if (h) h.textContent = t(lsKeys[i][0]);
+        if (p) { if (i === 2) p.innerHTML = t(lsKeys[i][1]); else p.textContent = t(lsKeys[i][1]); }
+      });
+      setElText('#loyaltyOrderLabel', t('loyaltyOrderBtn'));
+      setElText('#loyaltyAskLabel', t('loyaltyAskBtn'));
+      setElHtml('.loyalty-note', t('loyaltyNoteHtml'));
+      setElText('#loyaltyAddStampBtn', t('loyaltyAddStamp'));
+      setElText('#loyaltyResetBtn', t('loyaltyReset'));
+      setElText('#loyaltyClaimBox > p', t('loyaltyClaimTitle'));
+      setElText('#claimCoffeeWa', t('claimCoffee'));
+      setElText('#claimJuiceWa', t('claimJuice'));
+
+      // About
+      setElText('#about .section-eyebrow', t('aboutEyebrow'));
+      setElText('#about .section-title', t('aboutTitle'));
+      const abPs = document.querySelectorAll('.about-copy > p');
+      if (abPs[0]) abPs[0].innerHTML = t('aboutP1Html');
+      if (abPs[1]) abPs[1].textContent = t('aboutP2');
+      const stats = document.querySelectorAll('.about-stats > div');
+      if (stats[0]) stats[0].querySelector('.stat-label').textContent = t('stat1Label');
+      if (stats[1]) { stats[1].querySelector('.stat-num').textContent = t('stat2Num'); stats[1].querySelector('.stat-label').textContent = t('stat2Label'); }
+      if (stats[2]) { stats[2].querySelector('.stat-num').textContent = t('stat3Num'); stats[2].querySelector('.stat-label').textContent = t('stat3Label'); }
+
+      // Info
+      setElText('#info .section-eyebrow', t('infoEyebrow'));
+      setElText('#info .section-title', t('infoTitle'));
+      setElText('#info .section-subtitle', t('infoSubtitle'));
+      setElText('#infoReserveLabel', t('infoReserveBtn'));
+      const hr = document.querySelectorAll('.hours-row');
+      if (hr[0]) hr[0].querySelector('span:first-child').textContent = t('daysMonThu');
+      if (hr[1]) hr[1].querySelector('span:first-child').textContent = t('daysFriSat');
+      if (hr[2]) hr[2].querySelector('span:first-child').textContent = t('daysSun');
+      setElText('#infoAddrLink', t('addressText'));
+      setElText('#infoWaLink', t('waRowText'));
+      setElText('.demo-note', t('demoNote'));
+      setElText('#mapDistrictText', t('mapDistrict'));
+      setElText('#mapStreetText', t('mapStreet'));
+      setElText('#mapFooterHeading', t('mapHeading'));
+      setElText('#openMapsLabel', t('openMaps'));
+      setElText('#copyAddressBtn span', t('copyAddr'));
+
+      // Footer
+      setElText('.footer-desc', t('footerDesc'));
+      const fCols = document.querySelectorAll('.footer-col h4');
+      if (fCols[0]) fCols[0].textContent = t('footerLinksTitle');
+      if (fCols[1]) fCols[1].textContent = t('footerServicesTitle');
+      const srvLis = document.querySelectorAll('.footer-col:last-child li');
+      ['srv1','srv2','srv3','srv4'].forEach((k, i) => { if (srvLis[i]) srvLis[i].textContent = t(k); });
+      const fBots = document.querySelectorAll('.footer-bottom > span');
+      if (fBots[0]) fBots[0].textContent = t('footerCopy');
+      if (fBots[1]) fBots[1].textContent = t('footerTagline');
+
+      // Mobile fab & cart head
+      setElText('#fabCartLabel', t('fabText'));
+      setElText('#cartDrawerTitle', t('cartTitle'));
+
+      // Reserve modal labels
+      setElText('#reserveTitle', t('resTitle'));
+      setElText('label[for="resName"]', t('resNameLabel'));
+      if ($('#resName')) $('#resName').placeholder = t('resNamePh');
+      setElText('label[for="resPhone"]', t('resPhoneLabel'));
+      setElText('label[for="resGuests"]', t('resGuestsLabel'));
+      setElText('label[for="resDate"]', t('resDateLabel'));
+      setElText('label[for="resTime"]', t('resTimeLabel'));
+      setElText('label[for="resNote"]', t('resNoteLabel'));
+      if ($('#resNote')) $('#resNote').placeholder = t('resNotePh');
+      setElText('#reserveSubmitBtn', t('resSubmit'));
+      const rg = $('#resGuests');
+      if (rg) {
+        const curG = rg.value || '4';
+        rg.innerHTML = t('guestsOpts').map(([v, l]) => `<option value="${v}" ${v === curG ? 'selected' : ''}>${l}</option>`).join('');
+      }
+      const rt = $('#resTime');
+      if (rt) {
+        const curT = rt.value || '17:00';
+        rt.innerHTML = t('timeOpts').map(([v, l]) => `<option value="${v}" ${v === curT ? 'selected' : ''}>${l}</option>`).join('');
+      }
+
+      setElText('#historyTitle', t('historyTitle'));
+
+      updateOpenStatus();
+      renderTabs();
+      renderMenu();
+      renderDrawer();
+      renderLoyaltyCard();
+      if ($('#itemModal').classList.contains('open') && modalDraft) renderItemModal();
+    }
+
 
     function persist() {
       try {
@@ -3039,9 +3687,9 @@
       const isOpen = mins >= openMin && mins < closeMin;
       const pill = $('#openStatusPill');
       pill.className = `status-pill ${isOpen ? 'open' : 'closed'}`;
-      $('#openStatusText').textContent = isOpen
-        ? `مفتوح الآن • يغلق في ${closeLabel}`
-        : `مغلق حالياً • يفتح غداً صباحاً`;
+      $('#openStatusText').textContent = state.lang === 'fr'
+        ? (isOpen ? `Ouvert maintenant • Ferme à ${closeLabel}` : `Fermé actuellement • Ouvre demain matin`)
+        : (isOpen ? `مفتوح الآن • يغلق في ${closeLabel}` : `مغلق حالياً • يفتح غداً صباحاً`);
     }
 
     // ---------- Menu Rendering ----------
@@ -3052,7 +3700,7 @@
           : MENU_ITEMS.filter(i => i.category === c.id).length;
         return `
           <button class="cat-tab ${state.activeCat === c.id ? 'active' : ''}" role="tab" aria-selected="${state.activeCat === c.id}" data-cat="${c.id}">
-            <span>${c.label}</span>
+            <span>${catLabel(c)}</span>
             <span class="cat-count tabular">(${count})</span>
           </button>`;
       }).join('');
@@ -3076,16 +3724,17 @@
       const q = state.search.trim().toLowerCase();
       const filtered = MENU_ITEMS.filter(item => {
         const matchCat = state.activeCat === 'all' || item.category === state.activeCat;
-        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        const fr = ITEM_FR[item.id];
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || (fr && (fr.name.toLowerCase().includes(q) || fr.desc.toLowerCase().includes(q)));
         return matchCat && matchQ;
       });
 
       if (!filtered.length) {
         $('#menuGrid').innerHTML = `
           <div class="empty-state">
-            <p style="font-size:1.02rem;font-weight:700;color:var(--ink);margin-bottom:6px;">لم نجد أصنافاً مطابقة لبحثك</p>
-            <p style="font-size:0.88rem;margin-bottom:14px;">جرّب كلمة أخرى مثل "لاتيه" أو "موهيتو" أو اعرض كل الأصناف.</p>
-            <button class="btn-secondary" id="resetFilterBtn">عرض كل القائمة</button>
+            <p style="font-size:1.02rem;font-weight:700;color:var(--ink);margin-bottom:6px;">${t('emptySearchTitle')}</p>
+            <p style="font-size:0.88rem;margin-bottom:14px;">${t('emptySearchSub')}</p>
+            <button class="btn-secondary" id="resetFilterBtn">${t('resetFilter')}</button>
           </div>`;
         $('#resetFilterBtn')?.addEventListener('click', () => {
           state.activeCat = 'all';
@@ -3099,32 +3748,33 @@
 
       $('#menuGrid').innerHTML = filtered.map(item => {
         const qty = getCartQtyForItem(item.id);
+        const info = itemInfo(item);
         return `
           <article class="menu-card">
             <div class="menu-card-media" data-open="${item.id}">
-              <img src="${item.img}" alt="${item.name}" loading="lazy" />
-              ${item.tag ? `<span class="item-tag ${item.tag.type}">${item.tag.text}</span>` : ''}
+              <img src="${item.img}" alt="${info.name}" loading="lazy" />
+              ${info.tag ? `<span class="item-tag ${info.tag.type}">${info.tag.text}</span>` : ''}
             </div>
             <div class="menu-card-body">
               <div class="menu-card-top">
-                <h3 class="menu-card-title" data-open="${item.id}">${item.name}</h3>
+                <h3 class="menu-card-title" data-open="${item.id}">${info.name}</h3>
                 <span class="menu-card-price tabular">${fmt(item.price)}</span>
               </div>
-              <p class="menu-card-desc">${item.desc}</p>
+              <p class="menu-card-desc">${info.desc}</p>
               <div class="menu-card-footer">
                 <button class="customize-link" data-open="${item.id}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                  <span>تخصيص</span>
+                  <span>${t('customize')}</span>
                 </button>
                 ${qty > 0 ? `
                   <div class="qty-stepper">
-                    <button class="qty-btn" data-quick-dec="${item.id}" aria-label="إنقاص">−</button>
+                    <button class="qty-btn" data-quick-dec="${item.id}" aria-label="-">−</button>
                     <span class="qty-val tabular">${qty}</span>
-                    <button class="qty-btn" data-quick-inc="${item.id}" aria-label="زيادة">+</button>
+                    <button class="qty-btn" data-quick-inc="${item.id}" aria-label="+">+</button>
                   </div>
                 ` : `
                   <button class="add-btn" data-quick-add="${item.id}">
-                    <span>+ أضف</span>
+                    <span>${t('add')}</span>
                   </button>
                 `}
               </div>
@@ -3140,16 +3790,25 @@
           const id = btn.dataset.quickAdd || btn.dataset.quickInc;
           const item = MENU_ITEMS.find(i => i.id === id);
           if (item) {
+            const meta = {
+              customizable: item.customizable,
+              sizeId: item.customizable !== 'food' ? 'sm' : null,
+              milkId: item.customizable === 'drink' ? 'regular' : null,
+              sugarId: item.customizable !== 'food' ? 'normal' : null,
+              extraIds: []
+            };
             addToCart({
               itemId: item.id,
               name: item.name,
               img: item.img,
               unitPrice: item.price,
               qty: 1,
-              optionsSummary: item.customizable === 'drink' ? 'حجم صغير • حليب عادي' : item.customizable === 'refresher' ? 'حجم صغير • سكر عادي' : 'طلب قياسي',
+              meta,
+              optionsSummary: buildOptionsLabel(meta),
               note: ''
             });
-            toast(`تمت إضافة "${item.name}" للسلة`);
+            const nm = itemInfo(item).name;
+            toast(state.lang === 'fr' ? `« ${nm} » ajouté au panier` : `تمت إضافة "${nm}" للسلة`);
           }
         });
       });
@@ -3168,7 +3827,8 @@
 
     // ---------- Cart Logic ----------
     function addToCart(entry) {
-      const key = `${entry.itemId}|${entry.optionsSummary}|${entry.note}`;
+      const optKey = entry.meta ? `${entry.meta.sizeId||''}-${entry.meta.milkId||''}-${entry.meta.sugarId||''}-${(entry.meta.extraIds||[]).slice().sort().join(',')}` : entry.optionsSummary;
+      const key = `${entry.itemId}|${optKey}|${entry.note}`;
       const existing = state.cart.find(c => c.key === key);
       if (existing) {
         existing.qty += entry.qty;
@@ -3181,12 +3841,9 @@
     function calcTotals() {
       const subtotal = state.cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
       const itemCount = state.cart.reduce((s, c) => s + c.qty, 0);
-      const discountRate = state.promo && PROMO_CODES[state.promo] ? PROMO_CODES[state.promo] : 0;
-      const discount = subtotal * discountRate;
-      const afterDiscount = subtotal - discount;
       const delivery = state.orderType === 'delivery' && subtotal > 0 && subtotal < FREE_DELIVERY_THRESHOLD ? DELIVERY_FEE : 0;
-      const total = Math.max(0, afterDiscount + delivery);
-      return { subtotal, itemCount, discount, delivery, total };
+      const total = Math.max(0, subtotal + delivery);
+      return { subtotal, itemCount, delivery, total };
     }
 
     function syncCartUI() {
@@ -3234,12 +3891,14 @@
       const d = modalDraft;
       const isDrink = d.item.customizable === 'drink';
       const isRef = d.item.customizable === 'refresher';
+      const info = itemInfo(d.item);
+      const isFr = state.lang === 'fr';
 
       let html = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
           <div>
-            <h3 id="itemModalTitle" style="font-size:1.25rem;font-weight:800;margin-bottom:4px;">${d.item.name}</h3>
-            <p style="font-size:0.88rem;color:var(--muted);line-height:1.55;">${d.item.desc}</p>
+            <h3 id="itemModalTitle" style="font-size:1.25rem;font-weight:800;margin-bottom:4px;">${info.name}</h3>
+            <p style="font-size:0.88rem;color:var(--muted);line-height:1.55;">${info.desc}</p>
           </div>
           <span style="font-weight:800;color:var(--teal);font-size:1.05rem;white-space:nowrap;" class="tabular">${fmt(d.item.price)}</span>
         </div>`;
@@ -3247,9 +3906,9 @@
       if (isDrink || isRef) {
         html += `
           <div class="option-group">
-            <div class="option-group-title"><span>الحجم</span><span style="color:var(--muted);font-weight:500;">مطلوب</span></div>
+            <div class="option-group-title"><span>${t('sizeTitle')}</span><span style="color:var(--muted);font-weight:500;">${t('required')}</span></div>
             <div class="option-chips">
-              ${SIZES.map(s => `<button type="button" class="opt-chip ${d.size.id === s.id ? 'active' : ''}" data-size="${s.id}">${s.label}${s.delta ? ` (\u2066+${s.delta} DH\u2069)` : ''}</button>`).join('')}
+              ${SIZES.map(s => `<button type="button" class="opt-chip ${d.size.id === s.id ? 'active' : ''}" data-size="${s.id}">${isFr ? SIZE_FR[s.id] : s.label}${s.delta ? ` (\u2066+${s.delta} DH\u2069)` : ''}</button>`).join('')}
             </div>
           </div>`;
       }
@@ -3257,9 +3916,9 @@
       if (isDrink) {
         html += `
           <div class="option-group">
-            <div class="option-group-title"><span>نوع الحليب</span></div>
+            <div class="option-group-title"><span>${t('milkTitle')}</span></div>
             <div class="option-chips">
-              ${MILKS.map(m => `<button type="button" class="opt-chip ${d.milk.id === m.id ? 'active' : ''}" data-milk="${m.id}">${m.label}${m.delta ? ` (\u2066+${m.delta} DH\u2069)` : ''}</button>`).join('')}
+              ${MILKS.map(m => `<button type="button" class="opt-chip ${d.milk.id === m.id ? 'active' : ''}" data-milk="${m.id}">${isFr ? MILK_FR[m.id] : m.label}${m.delta ? ` (\u2066+${m.delta} DH\u2069)` : ''}</button>`).join('')}
             </div>
           </div>`;
       }
@@ -3267,9 +3926,9 @@
       if (isDrink || isRef) {
         html += `
           <div class="option-group">
-            <div class="option-group-title"><span>مستوى السكر</span></div>
+            <div class="option-group-title"><span>${t('sugarTitle')}</span></div>
             <div class="option-chips">
-              ${SUGARS.map(s => `<button type="button" class="opt-chip ${d.sugar.id === s.id ? 'active' : ''}" data-sugar="${s.id}">${s.label}</button>`).join('')}
+              ${SUGARS.map(s => `<button type="button" class="opt-chip ${d.sugar.id === s.id ? 'active' : ''}" data-sugar="${s.id}">${isFr ? SUGAR_FR[s.id] : s.label}</button>`).join('')}
             </div>
           </div>`;
       }
@@ -3277,11 +3936,11 @@
       if (isDrink) {
         html += `
           <div class="option-group">
-            <div class="option-group-title"><span>إضافات اختيارية</span></div>
+            <div class="option-group-title"><span>${t('extrasTitle')}</span></div>
             <div class="option-chips">
               ${EXTRAS.map(e => {
                 const active = d.extras.some(x => x.id === e.id);
-                return `<button type="button" class="opt-chip ${active ? 'active' : ''}" data-extra="${e.id}">${e.label} (\u2066+${e.price} DH\u2069)</button>`;
+                return `<button type="button" class="opt-chip ${active ? 'active' : ''}" data-extra="${e.id}">${isFr ? EXTRA_FR[e.id] : e.label} (\u2066+${e.price} DH\u2069)</button>`;
               }).join('')}
             </div>
           </div>`;
@@ -3289,8 +3948,8 @@
 
       html += `
         <div class="option-group">
-          <label class="field-label" for="itemNoteInput">ملاحظات خاصة (اختياري)</label>
-          <input class="field-input" id="itemNoteInput" placeholder="مثال: ثلج قليل، حرارة إضافية، بدون كريمة..." value="${d.note.replace(/"/g, '&quot;')}" />
+          <label class="field-label" for="itemNoteInput">${t('itemNoteLabel')}</label>
+          <input class="field-input" id="itemNoteInput" placeholder="${t('itemNotePh')}" value="${d.note.replace(/"/g, '&quot;')}" />
         </div>`;
 
       $('#itemModalBody').innerHTML = html;
@@ -3303,7 +3962,7 @@
           <button class="qty-btn" id="mInc" style="width:34px;height:36px;">+</button>
         </div>
         <button class="btn-primary" id="mAddBtn" style="flex:1;height:44px;">
-          <span>أضف للسلة</span>
+          <span>${t('addToCartModal')}</span>
           <span class="tabular">• ${fmt(unit * d.qty)}</span>
         </button>`;
 
@@ -3328,28 +3987,32 @@
       $('#mDec').addEventListener('click', () => { if (d.qty > 1) { d.qty--; renderItemModal(); } });
       $('#mInc').addEventListener('click', () => { d.qty++; renderItemModal(); });
       $('#mAddBtn').addEventListener('click', () => {
-        const parts = [];
-        if (isDrink || isRef) parts.push(`حجم ${d.size.label}`);
-        if (isDrink) parts.push(d.milk.label);
-        if (isDrink || isRef) parts.push(d.sugar.label);
-        if (d.extras.length) parts.push(`+ ${d.extras.map(e => e.label).join('، ')}`);
+        const meta = {
+          customizable: d.item.customizable,
+          sizeId: (isDrink || isRef) ? d.size.id : null,
+          milkId: isDrink ? d.milk.id : null,
+          sugarId: (isDrink || isRef) ? d.sugar.id : null,
+          extraIds: isDrink ? d.extras.map(e => e.id) : []
+        };
         addToCart({
           itemId: d.item.id,
           name: d.item.name,
           img: d.item.img,
           unitPrice: unit,
           qty: d.qty,
-          optionsSummary: parts.join(' • ') || 'طلب قياسي',
+          meta,
+          optionsSummary: buildOptionsLabel(meta),
           note: d.note.trim()
         });
         closeAllOverlays();
-        toast(`تمت إضافة ${d.qty} × "${d.item.name}"`);
+        toast(state.lang === 'fr' ? `${d.qty} × « ${info.name} » ajouté` : `تمت إضافة ${d.qty} × "${info.name}"`);
       });
     }
 
     // ---------- Cart Drawer ----------
     function renderDrawer() {
-      const { subtotal, itemCount, discount, delivery, total } = calcTotals();
+      const { subtotal, itemCount, delivery, total } = calcTotals();
+      const isFr = state.lang === 'fr';
       $('#drawerItemCount').textContent = itemCount ? `(${itemCount})` : '';
 
       if (!state.cart.length) {
@@ -3361,9 +4024,9 @@
                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
             </div>
-            <p style="font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:6px;">سلة الطلبات فارغة</p>
-            <p style="font-size:0.88rem;margin-bottom:18px;">أضف قهوتك المفضلة أو إحدى معجناتنا الطازجة لتبدأ طلبك.</p>
-            <button class="btn-primary" id="browseFromEmptyBtn">تصفح القائمة</button>
+            <p style="font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:6px;">${t('emptyCartTitle')}</p>
+            <p style="font-size:0.88rem;margin-bottom:18px;">${t('emptyCartSub')}</p>
+            <button class="btn-primary" id="browseFromEmptyBtn">${t('browseMenu')}</button>
           </div>`;
         $('#drawerFoot').innerHTML = '';
         $('#browseFromEmptyBtn')?.addEventListener('click', () => {
@@ -3376,39 +4039,43 @@
       if (state.checkoutStep === 'cart') {
         const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
         const pct = Math.min(100, (subtotal / FREE_DELIVERY_THRESHOLD) * 100);
+        const coffeeQty = countCoffeeInItems(state.cart);
+        const freeShipMsg = remaining > 0
+          ? (isFr ? `Ajoutez ${fmt(remaining)} pour la livraison gratuite` : `أضف ${fmt(remaining)} للحصول على توصيل مجاني`)
+          : t('freeShipUnlocked');
+        const loyaltyTipMsg = isFr
+          ? `Votre panier inclut <strong>${coffeeQty}</strong> ${coffeeQty === 1 ? 'café' : 'cafés'} — pensez à tamponner votre <strong>carte de fidélité</strong> (6 = 1 gratuit) !`
+          : `طلبك يشمل <strong>${coffeeQty}</strong> ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} — لا تنسَ ختم <strong>بطاقة الوفاء</strong> (6 = 1 مجاناً)!`;
 
         $('#drawerBody').innerHTML = `
           <div class="order-type-tabs">
-            <button class="type-btn ${state.orderType === 'dinein' ? 'active' : ''}" data-otype="dinein">داخل المقهى</button>
-            <button class="type-btn ${state.orderType === 'pickup' ? 'active' : ''}" data-otype="pickup">استلام سريع</button>
-            <button class="type-btn ${state.orderType === 'delivery' ? 'active' : ''}" data-otype="delivery">توصيل</button>
+            <button class="type-btn ${state.orderType === 'dinein' ? 'active' : ''}" data-otype="dinein">${t('typeDinein')}</button>
+            <button class="type-btn ${state.orderType === 'pickup' ? 'active' : ''}" data-otype="pickup">${t('typePickup')}</button>
+            <button class="type-btn ${state.orderType === 'delivery' ? 'active' : ''}" data-otype="delivery">${t('typeDelivery')}</button>
           </div>
 
           ${state.orderType === 'delivery' ? `
             <div class="free-ship-bar">
-              <span>${remaining > 0 ? `أضف ${fmt(remaining)} للحصول على توصيل مجاني` : 'مبروك! حصلت على توصيل مجاني'}</span>
+              <span>${freeShipMsg}</span>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
           ` : ''}
 
-          ${(() => {
-            const coffeeQty = countCoffeeInItems(state.cart);
-            return coffeeQty > 0 ? `
-              <div class="cart-loyalty-tip">
-                <span style="color:var(--brass);font-size:1rem;">★</span>
-                <span>طلبك يشمل <strong>${coffeeQty}</strong> ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} — لا تنسَ ختم <strong>بطاقة الوفاء</strong> (6 = 1 مجاناً)!</span>
-              </div>` : '';
-          })()}
+          ${coffeeQty > 0 ? `
+            <div class="cart-loyalty-tip">
+              <span style="color:var(--brass);font-size:1rem;">★</span>
+              <span>${loyaltyTipMsg}</span>
+            </div>` : ''}
 
           <div>
             ${state.cart.map((c, idx) => `
               <div class="cart-item">
-                <img src="${c.img}" alt="${c.name}" />
+                <img src="${c.img}" alt="${entryName(c)}" />
                 <div class="cart-item-info">
-                  <div class="cart-item-name">${c.name}</div>
+                  <div class="cart-item-name">${entryName(c)}</div>
                   <div class="cart-item-meta">
-                    ${c.optionsSummary}
-                    ${c.note ? `<br/><span style="color:var(--brass);">ملاحظة: ${c.note}</span>` : ''}
+                    ${entryOptions(c)}
+                    ${c.note ? `<br/><span style="color:var(--brass);">${t('notePrefix')}: ${c.note}</span>` : ''}
                   </div>
                   <div class="cart-item-actions">
                     <div class="qty-stepper" style="height:32px;">
@@ -3417,27 +4084,20 @@
                       <button class="qty-btn" style="width:26px;height:26px;" data-cinc="${idx}">+</button>
                     </div>
                     <span class="cart-item-price tabular">${fmt(c.unitPrice * c.qty)}</span>
-                    <button class="remove-btn" data-cdel="${idx}">حذف</button>
+                    <button class="remove-btn" data-cdel="${idx}">${t('remove')}</button>
                   </div>
                 </div>
               </div>`).join('')}
           </div>
-
-          <div class="promo-row">
-            <input class="field-input" id="promoInput" placeholder="كود الخصم (مثال: NIAGARA10)" value="${state.promo || ''}" />
-            <button class="btn-secondary" id="applyPromoBtn" style="white-space:nowrap;">تطبيق</button>
-          </div>
-          ${state.promo ? `<p style="font-size:0.8rem;color:var(--success);font-weight:600;margin-top:-6px;">تم تفعيل كود الخصم ${state.promo} (10%)</p>` : ''}
         `;
 
         $('#drawerFoot').innerHTML = `
           <div class="summary-lines">
-            <div class="summary-line"><span>المجموع الفرعي</span><span class="tabular">${fmt(subtotal)}</span></div>
-            ${discount > 0 ? `<div class="summary-line" style="color:var(--success);"><span>خصم (${state.promo})</span><span class="tabular" dir="ltr">-${fmtRaw(discount)}</span></div>` : ''}
-            ${state.orderType === 'delivery' ? `<div class="summary-line"><span>رسوم التوصيل</span><span class="tabular">${delivery === 0 ? 'مجاني' : fmt(delivery)}</span></div>` : ''}
-            <div class="summary-line total"><span>الإجمالي</span><span class="tabular">${fmt(total)}</span></div>
+            <div class="summary-line"><span>${t('subtotal')}</span><span class="tabular">${fmt(subtotal)}</span></div>
+            ${state.orderType === 'delivery' ? `<div class="summary-line"><span>${t('deliveryFee')}</span><span class="tabular">${delivery === 0 ? t('free') : fmt(delivery)}</span></div>` : ''}
+            <div class="summary-line total"><span>${t('total')}</span><span class="tabular">${fmt(total)}</span></div>
           </div>
-          <button class="btn-primary" id="toCheckoutBtn" style="width:100%;">إتمام الطلب • ${fmt(total)}</button>
+          <button class="btn-primary" id="toCheckoutBtn" style="width:100%;">${isFr ? 'Commander' : 'إتمام الطلب'} • ${fmt(total)}</button>
         `;
 
         $('#drawerBody').querySelectorAll('[data-otype]').forEach(b => {
@@ -3457,65 +4117,53 @@
         $('#drawerBody').querySelectorAll('[data-cdel]').forEach(b => {
           b.addEventListener('click', () => { state.cart.splice(+b.dataset.cdel, 1); syncCartUI(); });
         });
-        $('#applyPromoBtn').addEventListener('click', () => {
-          const code = $('#promoInput').value.trim().toUpperCase();
-          if (PROMO_CODES[code]) {
-            state.promo = code;
-            toast(`تم تطبيق الخصم 10% (${code})`);
-            renderDrawer();
-          } else {
-            state.promo = null;
-            toast('كود الخصم غير صالح. جرّب NIAGARA10');
-            renderDrawer();
-          }
-        });
         $('#toCheckoutBtn').addEventListener('click', () => {
           state.checkoutStep = 'details';
           renderDrawer();
         });
       } else {
-        const typeLabel = state.orderType === 'dinein' ? 'داخل المقهى' : state.orderType === 'pickup' ? 'استلام سريع' : 'توصيل للمنزل';
+        const typeLabel = state.orderType === 'dinein' ? t('typeDinein') : state.orderType === 'pickup' ? t('typePickup') : t('typeDelivery');
         $('#drawerBody').innerHTML = `
           <button id="backToCartBtn" style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:700;color:var(--teal);margin-bottom:16px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
-            <span>العودة لمراجعة السلة</span>
+            <svg class="flip-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+            <span>${t('backToCart')}</span>
           </button>
           <div style="background:var(--surface-soft);padding:10px 14px;border-radius:11px;font-size:0.86rem;font-weight:600;margin-bottom:16px;">
-            طريقة الطلب: <span style="color:var(--teal);">${typeLabel}</span>
+            ${t('orderMethod')} <span style="color:var(--teal);">${typeLabel}</span>
           </div>
           <form id="checkoutForm" novalidate>
             <div class="field-group">
-              <label class="field-label" for="custName">الاسم الكامل *</label>
-              <input class="field-input" id="custName" placeholder="أدخل اسمك" />
-              <div class="field-error" id="errName">يرجى إدخال اسمك الكامل</div>
+              <label class="field-label" for="custName">${t('nameLabel')}</label>
+              <input class="field-input" id="custName" placeholder="${t('namePh')}" />
+              <div class="field-error" id="errName">${t('nameErr')}</div>
             </div>
             <div class="field-group">
-              <label class="field-label" for="custPhone">رقم الهاتف *</label>
+              <label class="field-label" for="custPhone">${t('phoneLabel')}</label>
               <input class="field-input" id="custPhone" type="tel" dir="ltr" placeholder="06 XX XX XX XX" />
-              <div class="field-error" id="errPhone">يرجى إدخال رقم هاتف صحيح</div>
+              <div class="field-error" id="errPhone">${t('phoneErr')}</div>
             </div>
             ${state.orderType === 'dinein' ? `
               <div class="field-group">
-                <label class="field-label" for="custLoc">رقم الطاولة *</label>
-                <input class="field-input" id="custLoc" placeholder="مثال: طاولة 5" />
-                <div class="field-error" id="errLoc">يرجى إدخال رقم الطاولة</div>
+                <label class="field-label" for="custLoc">${t('tableLabel')}</label>
+                <input class="field-input" id="custLoc" placeholder="${t('tablePh')}" />
+                <div class="field-error" id="errLoc">${t('tableErr')}</div>
               </div>` : ''}
             ${state.orderType === 'delivery' ? `
               <div class="field-group">
-                <label class="field-label" for="custLoc">عنوان التوصيل بالتفصيل *</label>
-                <textarea class="field-textarea" id="custLoc" rows="2" placeholder="الحي، الشارع، رقم العمارة أو الشقة..."></textarea>
-                <div class="field-error" id="errLoc">يرجى إدخال عنوان التوصيل</div>
+                <label class="field-label" for="custLoc">${t('addrLabel')}</label>
+                <textarea class="field-textarea" id="custLoc" rows="2" placeholder="${t('addrPh')}"></textarea>
+                <div class="field-error" id="errLoc">${t('addrErr')}</div>
               </div>` : ''}
             <div class="field-group">
-              <label class="field-label">طريقة الدفع</label>
+              <label class="field-label">${t('payLabel')}</label>
               <div class="option-chips">
-                <button type="button" class="opt-chip active" data-pay="نقداً عند الاستلام">نقداً</button>
-                <button type="button" class="opt-chip" data-pay="البطاقة البنكية">البطاقة البنكية</button>
+                <button type="button" class="opt-chip active" data-pay="${t('payCashFull')}">${t('payCash')}</button>
+                <button type="button" class="opt-chip" data-pay="${t('payCard')}">${t('payCard')}</button>
               </div>
             </div>
           </form>`;
 
-        let payMethod = 'نقداً عند الاستلام';
+        let payMethod = t('payCashFull');
         $('#drawerBody').querySelectorAll('[data-pay]').forEach(b => {
           b.addEventListener('click', () => {
             $('#drawerBody').querySelectorAll('[data-pay]').forEach(x => x.classList.remove('active'));
@@ -3526,11 +4174,11 @@
 
         $('#drawerFoot').innerHTML = `
           <div class="summary-lines" style="margin-bottom:12px;">
-            <div class="summary-line total" style="border-top:none;padding-top:0;"><span>الإجمالي المطلوب</span><span class="tabular">${fmt(total)}</span></div>
+            <div class="summary-line total" style="border-top:none;padding-top:0;"><span>${t('totalDue')}</span><span class="tabular">${fmt(total)}</span></div>
           </div>
           <button class="btn-whatsapp" id="submitOrderBtn" style="width:100%;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            <span>إرسال الطلب عبر واتساب</span>
+            <span>${t('submitWa')}</span>
           </button>`;
 
         $('#backToCartBtn').addEventListener('click', () => { state.checkoutStep = 'cart'; renderDrawer(); });
@@ -3551,19 +4199,17 @@
 
           const order = {
             id: `NG-${Math.floor(1000 + Math.random() * 9000)}`,
-            createdAt: new Date().toLocaleString('ar-MA', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }),
+            createdAt: new Date().toLocaleString(isFr ? 'fr-MA' : 'ar-MA', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }),
             customer: name,
             phone,
             type: typeLabel,
             location: loc,
             payment: payMethod,
-            items: state.cart.map(c => ({ ...c })),
-            subtotal, discount, delivery, total,
-            promo: state.promo
+            items: state.cart.map(c => ({ ...c, displayName: entryName(c), displayOpts: entryOptions(c) })),
+            subtotal, delivery, total
           };
           state.orders.unshift(order);
           state.cart = [];
-          state.promo = null;
           state.checkoutStep = 'cart';
           syncCartUI();
           const { url: waUrl } = buildOrderWaUrl(order);
@@ -3574,7 +4220,22 @@
     }
 
     function buildOrderWaUrl(order) {
-      const lines = [
+      const isFr = state.lang === 'fr';
+      const lines = isFr ? [
+        `Nouvelle commande — Café Niagara (Meknès)`,
+        `N° commande : #${order.id}`,
+        `Nom : ${order.customer}`,
+        `Téléphone : ${order.phone}`,
+        `Mode : ${order.type}${order.location ? ` (${order.location})` : ''}`,
+        `Paiement : ${order.payment}`,
+        `------------------`,
+        ...order.items.map(i => {
+          const notePart = i.note ? ` [Note : ${i.note}]` : '';
+          return `• ${i.qty}× ${entryName(i)} (${entryOptions(i)})${notePart} — ${fmtRaw(i.unitPrice * i.qty)}`;
+        }),
+        `------------------`,
+        `Sous-total : ${fmtRaw(order.subtotal)}`,
+      ] : [
         `طلب جديد — مقهى Niagara (مكناس)`,
         `رقم الطلب: #${order.id}`,
         `الاسم: ${order.customer}`,
@@ -3584,18 +4245,19 @@
         `------------------`,
         ...order.items.map(i => {
           const notePart = i.note ? ` [ملاحظة: ${i.note}]` : '';
-          return `• ${i.qty}× ${i.name} (${i.optionsSummary})${notePart} — ${fmtRaw(i.unitPrice * i.qty)}`;
+          return `• ${i.qty}× ${entryName(i)} (${entryOptions(i)})${notePart} — ${fmtRaw(i.unitPrice * i.qty)}`;
         }),
         `------------------`,
         `المجموع الفرعي: ${fmtRaw(order.subtotal)}`,
       ];
-      if (order.discount > 0) lines.push(`الخصم (${order.promo}): -${fmtRaw(order.discount)}`);
-      if (order.delivery > 0) lines.push(`التوصيل: ${fmtRaw(order.delivery)}`);
-      lines.push(`الإجمالي المطلوب: ${fmtRaw(order.total)}`);
+      if (order.delivery > 0) lines.push(isFr ? `Livraison : ${fmtRaw(order.delivery)}` : `التوصيل: ${fmtRaw(order.delivery)}`);
+      lines.push(isFr ? `Total à payer : ${fmtRaw(order.total)}` : `الإجمالي المطلوب: ${fmtRaw(order.total)}`);
       const coffeeQty = countCoffeeInItems(order.items);
       if (coffeeQty > 0) {
         lines.push(`------------------`);
-        lines.push(`بطاقة الوفاء: ${coffeeQty} ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} (عرض 6 = السابعة أو عصير مجاناً)`);
+        lines.push(isFr
+          ? `Carte de fidélité : ${coffeeQty} ${coffeeQty === 1 ? 'café' : 'cafés'} (6 = 1 gratuit)`
+          : `بطاقة الوفاء: ${coffeeQty} ${coffeeQty === 1 ? 'كوب قهوة' : 'أكواب قهوة'} (عرض 6 = السابعة أو عصير مجاناً)`);
       }
       return {
         text: lines.join('\n'),
@@ -3605,6 +4267,8 @@
 
     function showOrderConfirmation(order) {
       const { text: waText, url: waUrl } = buildOrderWaUrl(order);
+      const isFr = state.lang === 'fr';
+      const coffeeQty = countCoffeeInItems(order.items);
 
       $('#confirmModalBody').innerHTML = `
         <div style="text-align:center;">
@@ -3613,79 +4277,67 @@
               <path d="M20 6 9 17l-5-5"/>
             </svg>
           </div>
-          <h2 id="confirmTitle" style="font-size:1.35rem;font-weight:800;margin-bottom:4px;">تم استلام طلبك بنجاح!</h2>
-          <p style="font-size:0.9rem;color:var(--muted);">رقم الطلب: <strong style="color:var(--teal);" class="tabular" dir="ltr">#${order.id}</strong> • الوقت المتوقع: 10–15 دقيقة</p>
+          <h2 id="confirmTitle" style="font-size:1.35rem;font-weight:800;margin-bottom:4px;">${t('confirmTitle')}</h2>
+          <p style="font-size:0.9rem;color:var(--muted);">${t('orderNoLabel')} <strong style="color:var(--teal);" class="tabular" dir="ltr">#${order.id}</strong> • ${t('etaLabel')}</p>
         </div>
 
         <div class="tracker-steps" id="orderTracker">
-          <div class="tracker-step done">
-            <div class="tracker-dot">1</div>
-            <span>تم الاستلام</span>
-          </div>
-          <div class="tracker-step active" id="stepPrep">
-            <div class="tracker-dot">2</div>
-            <span>قيد التحضير</span>
-          </div>
-          <div class="tracker-step" id="stepReady">
-            <div class="tracker-dot">3</div>
-            <span>جاهز</span>
-          </div>
+          <div class="tracker-step done"><div class="tracker-dot">1</div><span>${t('step1')}</span></div>
+          <div class="tracker-step active" id="stepPrep"><div class="tracker-dot">2</div><span>${t('step2')}</span></div>
+          <div class="tracker-step" id="stepReady"><div class="tracker-dot">3</div><span>${t('step3')}</span></div>
         </div>
 
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;font-size:0.86rem;">
-          <div style="font-weight:700;margin-bottom:8px;">ملخص الطلب (${order.type})</div>
-          ${order.items.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--muted);"><span>${i.qty}× ${i.name}</span><span class="tabular">${fmt(i.unitPrice * i.qty)}</span></div>`).join('')}
+          <div style="font-weight:700;margin-bottom:8px;">${t('orderSummary')} (${order.type})</div>
+          ${order.items.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--muted);"><span>${i.qty}× ${entryName(i)}</span><span class="tabular">${fmt(i.unitPrice * i.qty)}</span></div>`).join('')}
           <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-weight:800;color:var(--ink);">
-            <span>الإجمالي</span><span class="tabular">${fmt(order.total)}</span>
+            <span>${t('total')}</span><span class="tabular">${fmt(order.total)}</span>
           </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:10px;">
           <a class="btn-whatsapp" href="${waUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            <span>فتح واتساب وإرسال الطلب</span>
+            <span>${t('openWaSend')}</span>
           </a>
-          ${countCoffeeInItems(order.items) > 0 ? `<button class="btn-secondary" id="stampOrderBtn" style="width:100%;border-color:color-mix(in srgb, var(--brass) 50%, var(--border));">إضافة ${countCoffeeInItems(order.items)} ختم إلى بطاقتي الرقمية</button>` : ''}
+          ${coffeeQty > 0 ? `<button class="btn-secondary" id="stampOrderBtn" style="width:100%;border-color:color-mix(in srgb, var(--brass) 50%, var(--border));">${isFr ? `Ajouter ${coffeeQty} tampon(s) à ma carte numérique` : `إضافة ${coffeeQty} ختم إلى بطاقتي الرقمية`}</button>` : ''}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="btn-secondary" id="copyWaOrderBtn">نسخ الرسالة</button>
-            <button class="btn-primary" id="closeConfirmBtn">تم</button>
+            <button class="btn-secondary" id="copyWaOrderBtn">${t('copyMsg')}</button>
+            <button class="btn-primary" id="closeConfirmBtn">${t('done')}</button>
           </div>
         </div>`;
 
       openModal('confirmModal');
       $('#copyWaOrderBtn').addEventListener('click', () => {
         navigator.clipboard?.writeText(waText).then(() => {
-          toast('تم نسخ تفاصيل الطلب لإرسالها عبر واتساب');
-        }).catch(() => toast('يمكنك مراجعة طلبك من أيقونة "طلباتي السابقة"'));
+          toast(isFr ? 'Message WhatsApp copié !' : 'تم نسخ تفاصيل الطلب لإرسالها عبر واتساب');
+        }).catch(() => toast(isFr ? 'Retrouvez votre commande dans l’historique' : 'يمكنك مراجعة طلبك من أيقونة "طلباتي السابقة"'));
       });
       $('#closeConfirmBtn').addEventListener('click', closeAllOverlays);
       $('#stampOrderBtn')?.addEventListener('click', (e) => {
-        const addCount = countCoffeeInItems(order.items);
-        loyaltyStamps = Math.min(6, loyaltyStamps + addCount);
+        loyaltyStamps = Math.min(6, loyaltyStamps + coffeeQty);
         saveLoyalty();
         renderLoyaltyCard();
         e.currentTarget.disabled = true;
-        e.currentTarget.textContent = `تم التحديث (${loyaltyStamps}/6 أختام) ✓`;
-        toast(loyaltyStamps === 6 ? 'مبروك! أكملت بطاقة الوفاء 6/6' : `تمت إضافة الأختام — رصيدك الآن ${loyaltyStamps}/6`);
+        e.currentTarget.textContent = isFr ? `Carte mise à jour (${loyaltyStamps}/6) ✓` : `تم التحديث (${loyaltyStamps}/6 أختام) ✓`;
+        toast(loyaltyStamps === 6
+          ? (isFr ? 'Bravo ! Carte de fidélité complétée (6/6)' : 'مبروك! أكملت بطاقة الوفاء 6/6')
+          : (isFr ? `Tampons ajoutés : ${loyaltyStamps}/6` : `تمت إضافة الأختام — رصيدك الآن ${loyaltyStamps}/6`));
       });
 
-      // Gentle live tracker transition preview
       setTimeout(() => {
         const p = $('#stepPrep'), r = $('#stepReady');
-        if (p && r) {
-          p.classList.remove('active'); p.classList.add('done');
-          r.classList.add('active');
-        }
+        if (p && r) { p.classList.remove('active'); p.classList.add('done'); r.classList.add('active'); }
       }, 4500);
     }
 
-    // ---------- History Modal ----------
     function openHistoryModal() {
+      const isFr = state.lang === 'fr';
       if (!state.orders.length) {
         $('#historyModalBody').innerHTML = `
           <div style="text-align:center;padding:36px 12px;color:var(--muted);">
-            <p style="font-weight:700;color:var(--ink);margin-bottom:6px;">لا توجد طلبات سابقة بعد</p>
-            <p style="font-size:0.88rem;">بعد إتمام أول طلب سيظهر هنا لتسهيل إعادة الطلب.</p>
+            <p style="font-weight:700;color:var(--ink);margin-bottom:6px;">${t('historyEmptyTitle')}</p>
+            <p style="font-size:0.88rem;">${t('historyEmptySub')}</p>
           </div>`;
       } else {
         $('#historyModalBody').innerHTML = state.orders.map((o, idx) => `
@@ -3694,11 +4346,11 @@
               <span class="tabular" style="color:var(--teal);" dir="ltr">#${o.id}</span>
               <span class="tabular">${fmt(o.total)}</span>
             </div>
-            <div class="history-meta">${o.createdAt} • ${o.type} • ${o.items.length} أصناف</div>
+            <div class="history-meta">${o.createdAt} • ${o.type} • ${o.items.length} ${t('itemsWord')}</div>
             <div style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">
-              ${o.items.map(i => `${i.qty}× ${i.name}`).join('، ')}
+              ${o.items.map(i => `${i.qty}× ${entryName(i)}`).join(isFr ? ', ' : '، ')}
             </div>
-            <button class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;" data-reorder="${idx}">إعادة الطلب</button>
+            <button class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;" data-reorder="${idx}">${t('reorder')}</button>
           </div>`).join('');
 
         $('#historyModalBody').querySelectorAll('[data-reorder]').forEach(btn => {
@@ -3707,7 +4359,7 @@
             ord.items.forEach(i => addToCart({ ...i }));
             closeAllOverlays();
             openCart();
-            toast('تمت إعادة إضافة أصناف الطلب إلى السلة');
+            toast(isFr ? 'Articles ajoutés à votre panier' : 'تمت إعادة إضافة أصناف الطلب إلى السلة');
           });
         });
       }
@@ -3739,8 +4391,7 @@
 
     // ---------- Event Wiring ----------
     applyTheme(state.theme);
-    updateOpenStatus();
-    renderTabs();
+    applyLanguage(state.lang);
     syncCartUI();
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -3752,6 +4403,10 @@
     });
 
     $('#themeToggle').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    $('#langToggle').addEventListener('click', () => {
+      applyLanguage(state.lang === 'ar' ? 'fr' : 'ar');
+      toast(state.lang === 'fr' ? 'Langue : Français' : 'اللغة: العربية');
+    });
     $('#cartOpenBtn').addEventListener('click', openCart);
     $('#fabCartBtn').addEventListener('click', openCart);
     $('#cartCloseBtn').addEventListener('click', closeAllOverlays);
@@ -3779,7 +4434,16 @@
       const time = $('#resTime').value;
       const note = $('#resNote').value.trim();
       if (!name) return;
-      const msg = [
+      const isFr = state.lang === 'fr';
+      const msg = isFr ? [
+        `Réservation de table — Café Niagara (Meknès)`,
+        `Nom : ${name}`,
+        `Téléphone : ${phone}`,
+        `Personnes : ${guests}`,
+        `Date : ${date}`,
+        `Heure : ${time}`,
+        note ? `Préférence : ${note}` : ''
+      ].filter(Boolean).join('\n') : [
         `حجز طاولة — مقهى Niagara (مكناس)`,
         `الاسم: ${name}`,
         `الهاتف: ${phone}`,
@@ -3792,7 +4456,7 @@
       closeAllOverlays();
       $('#reserveForm').reset();
       $('#resDate').value = todayStr;
-      toast(`تم تجهيز طلب الحجز لـ ${name} لإرساله عبر واتساب`);
+      toast(isFr ? `Réservation prête pour ${name} sur WhatsApp` : `تم تجهيز طلب الحجز لـ ${name} لإرساله عبر واتساب`);
     });
 
     $('#menuSearch').addEventListener('input', (e) => {
@@ -3803,17 +4467,12 @@
     $('#copyAddressBtn').addEventListener('click', () => {
       const fullAddr = `${CAFE_ADDRESS}\n${MAPS_URL}`;
       navigator.clipboard?.writeText(fullAddr)
-        .then(() => toast('تم نسخ عنوان مقهى Niagara ورابط الخريطة'))
+        .then(() => toast(state.lang === 'fr' ? 'Adresse et lien Maps copiés' : 'تم نسخ عنوان مقهى Niagara ورابط الخريطة'))
         .catch(() => toast(CAFE_ADDRESS));
     });
 
 
     // ---------- Loyalty Card (6 Coffees = 7th or Juice Free) ----------
-    let loyaltyStamps = 0;
-    try {
-      const savedStamps = parseInt(localStorage.getItem('niagara_loyalty_stamps') || '0', 10);
-      if (!Number.isNaN(savedStamps)) loyaltyStamps = Math.max(0, Math.min(6, savedStamps));
-    } catch (_) {}
 
     function saveLoyalty() {
       try { localStorage.setItem('niagara_loyalty_stamps', String(loyaltyStamps)); } catch (_) {}
@@ -3854,20 +4513,16 @@
       $('#loyaltyBarFill').style.width = `${pct}%`;
       $('#loyaltyBarFill').classList.toggle('full', loyaltyStamps === 6);
       $('#stampFreeBadge').classList.toggle('unlocked', loyaltyStamps === 6);
-      $('#freeTitle').textContent = loyaltyStamps === 6 ? 'مجاناً الآن!' : 'GRATUIT';
-      $('#freeSubtitle').textContent = loyaltyStamps === 6 ? 'قهوة أو عصير مجاني' : 'قهوة أو عصير مجاناً';
-      $('#loyaltyProgressText').textContent = loyaltyStamps === 6
-        ? '6 / 6 أختام • هديتك جاهزة!'
-        : `${loyaltyStamps} / 6 أختام • باقي ${remaining} ${remaining === 1 ? 'مشروب' : 'مشروبات'}`;
+      $('#freeTitle').textContent = loyaltyStamps === 6 ? t('freeUnlocked') : 'GRATUIT';
+      $('#freeSubtitle').textContent = loyaltyStamps === 6 ? t('freeSubUnlocked') : t('freeSubLocked');
+      $('#loyaltyProgressText').textContent = state.lang === 'fr'
+        ? (loyaltyStamps === 6 ? '6 / 6 tampons • Cadeau prêt !' : `${loyaltyStamps} / 6 tampons • encore ${remaining} ${remaining === 1 ? 'café' : 'cafés'}`)
+        : (loyaltyStamps === 6 ? '6 / 6 أختام • هديتك جاهزة!' : `${loyaltyStamps} / 6 أختام • باقي ${remaining} ${remaining === 1 ? 'مشروب' : 'مشروبات'}`);
       $('#loyaltyClaimBox').classList.toggle('show', loyaltyStamps === 6);
 
-      const coffeeMsg = encodeURIComponent('سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من القهوة السابعة المجانية.');
-      const juiceMsg = encodeURIComponent('سلام مقهى Niagara، كملت 6 أختام فبطاقة الوفاء وبغيت نستافد من العصير المجاني.');
-      $('#claimCoffeeWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${coffeeMsg}`;
-      $('#claimJuiceWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${juiceMsg}`;
-
-      const askMsg = encodeURIComponent('سلام مقهى Niagara، بغيت معلومات على بطاقة الوفاء (6 قهوات = 1 مجاناً).');
-      $('#loyaltyAskWaBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${askMsg}`;
+      $('#claimCoffeeWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waClaimCoffee'))}`;
+      $('#claimJuiceWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waClaimJuice'))}`;
+      $('#loyaltyAskWaBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waAskCard'))}`;
     }
 
     function countCoffeeInItems(items) {
