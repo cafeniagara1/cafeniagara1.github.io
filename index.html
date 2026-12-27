@@ -2252,6 +2252,95 @@
       }
     }
 
+
+    /* Read-only loyalty lookup bar (Supabase) */
+    .stamp-btn.readonly {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .stamp-btn.readonly:hover {
+      transform: none;
+      filter: none;
+    }
+
+    .lcard-lookup-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .lcard-lookup-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 161, 101, 0.36);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F4ECE1;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .lcard-lookup-input::placeholder {
+      color: rgba(244, 236, 225, 0.45);
+    }
+
+    .lcard-lookup-input:focus {
+      border-color: #E8B580;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .lcard-lookup-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #D99F68 0%, #B48349 100%);
+      color: #1A110B;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    .lcard-lookup-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .lcard-lookup-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .lcard-status-msg {
+      font-size: 0.8rem;
+      color: rgba(244, 236, 225, 0.78);
+      margin-bottom: 10px;
+      min-height: 1.2em;
+      line-height: 1.5;
+    }
+
+    .lcard-status-msg.err { color: #F59D92; }
+    .lcard-status-msg.ok { color: #8CF0BA; font-weight: 700; }
+
+    .lcard-customer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 161, 101, 0.22);
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    .lcard-customer-head.hidden { display: none; }
+
   </style>
 </head>
 <body>
@@ -2529,16 +2618,24 @@
             </div>
 
             <div class="lcard-progress-wrap">
+              <form class="lcard-lookup-row" id="loyaltyLookupForm">
+                <input class="lcard-lookup-input" id="loyaltyPhoneInput" type="tel" dir="ltr" placeholder="06 XX XX XX XX" aria-label="رقم الهاتف للتحقق من بطاقة الوفاء" />
+                <button type="submit" class="lcard-lookup-btn" id="loyaltyCheckBtn">تحقق</button>
+              </form>
+
+              <div class="lcard-status-msg" id="loyaltyStatusMsg"></div>
+
+              <div class="lcard-customer-head hidden" id="loyaltyCustomerHead">
+                <strong id="loyaltyCustomerName">—</strong>
+                <span id="loyaltyFreeCountBadge" class="tabular" style="color:#8CF0BA;font-weight:700;">0 مجاني</span>
+              </div>
+
               <div class="lcard-progress-meta">
-                <span id="loyaltyProgressText">0 / 6 أختام • باقي 6 مشروبات</span>
+                <span id="loyaltyProgressText">0 / 6 أختام • للعرض فقط</span>
                 <span class="tabular" id="loyaltyPctText" style="color:#E8B580;font-weight:700;">0%</span>
               </div>
               <div class="lcard-bar">
                 <div class="lcard-bar-fill" id="loyaltyBarFill"></div>
-              </div>
-              <div class="lcard-actions">
-                <button type="button" class="lcard-mini-btn" id="loyaltyAddStampBtn">+ تسجيل كوب قهوة</button>
-                <button type="button" class="lcard-mini-btn subtle" id="loyaltyResetBtn">تصفير العدّاد</button>
               </div>
 
               <div class="lcard-claim-box" id="loyaltyClaimBox">
@@ -2900,7 +2997,20 @@
   <!-- Toast Container -->
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
+  <script src="./supabase-config.js"></script>
   <script>
+    let niagaraSupaPromise = null;
+    function getNiagaraSupa() {
+      if (!niagaraSupaPromise) {
+        niagaraSupaPromise = import('./niagara-supabase.js').catch((err) => {
+          console.warn('[Niagara] Supabase module unavailable:', err?.message || err);
+          return null;
+        });
+      }
+      return niagaraSupaPromise;
+    }
+    getNiagaraSupa();
+
     const IMAGES = {
       hot: './assets/cappuccino.jpg',
       iced: './assets/iced-latte.jpg',
@@ -3100,10 +3210,7 @@
     } catch (_) {}
 
     let loyaltyStamps = 0;
-    try {
-      const savedStamps = parseInt(localStorage.getItem('niagara_loyalty_stamps') || '0', 10);
-      if (!Number.isNaN(savedStamps)) loyaltyStamps = Math.max(0, Math.min(6, savedStamps));
-    } catch (_) {}
+    let loyaltyCardData = null;
 
     const $ = (sel) => document.querySelector(sel);
     const fmt = (n) => `\u2066${Math.round(n)} DH\u2069`;
@@ -3146,11 +3253,11 @@
         loyaltyTitleHtml: 'اشرب 6 قهوات، وخذ السابعة أو عصير&nbsp;مجاناً',
         loyaltySubHtml: 'تقديراً لوفائكم الدائم في مقهى <strong>Niagara</strong> بمكناس، كل قهوة تطلبها تمنحك ختماً على بطاقتك — وعند إتمام 6 أختام تختار مشروبك السابع <strong>مجاناً</strong>: قهوة أو عصير طازج على حسب اختيارك!',
         ls1Title: 'اطلب قهوتك المفضلة', ls1Desc: 'داخل المقهى أو عبر واتساب، كل مشروب قهوة محسوب نحو مكافأتك.',
-        ls2Title: 'اجمع 6 أختام', ls2Desc: 'اضغط على الدوائر في البطاقة لتتبع أختامك رقمياً بسهولة على هاتفك.',
+        ls2Title: 'اجمع 6 أختام', ls2Desc: 'أدخل رقم هاتفك أسفل البطاقة للاطلاع على أختامك وعدد مشروباتك المجانية.' ,
         ls3Title: 'استمتع بمشروبك السابع مجاناً', ls3DescHtml: 'اختر هديتك بكل حرية: <strong>قهوة ساخنة أو باردة</strong> أو <strong>عصير من اختيارك</strong>.',
         loyaltyOrderBtn: 'اطلب قهوتك الآن',
         loyaltyAskBtn: 'اسأل عن البطاقة عبر واتساب',
-        loyaltyNoteHtml: '<strong>ملاحظة:</strong> هذا العدّاد الرقمي يساعدك على تتبع أكوابك على هاتفك فقط؛ أما الاستفادة الرسمية من المشروب المجاني فتتم عبر بطاقة الوفاء المختومة لدى الكاشير في مقهى <strong>Niagara — مكناس</strong>.',
+        loyaltyNoteHtml: '<strong>ملاحظة:</strong> بطاقة الوفاء للعرض فقط من طرف الزبون؛ يتم تحديث الأختام وصرف المشروبات المجانية حصرياً من طرف فريق مقهى <strong>Niagara — مكناس</strong>.',
         loyaltyAddStamp: '+ تسجيل كوب قهوة',
         loyaltyReset: 'تصفير العدّاد',
         loyaltyClaimTitle: 'مبروك! أكملت 6 أختام — اختر هديتك المجانية:',
@@ -3294,11 +3401,11 @@
         loyaltyTitleHtml: '6 cafés achetés, le 7e ou un jus&nbsp;offert',
         loyaltySubHtml: 'Merci pour votre fidélité au <strong>Café Niagara</strong> à Meknès ! Chaque café vous rapporte un tampon — au bout de 6 achats, choisissez votre 7e boisson <strong>gratuite</strong> : café ou jus frais au choix.',
         ls1Title: 'Commandez votre café', ls1Desc: 'Sur place ou via WhatsApp, chaque boisson café compte pour votre récompense.',
-        ls2Title: 'Cumulez 6 tampons', ls2Desc: 'Touchez les cercles de la carte pour suivre facilement votre progression sur votre téléphone.',
+        ls2Title: 'Cumulez 6 tampons', ls2Desc: 'Saisissez votre numéro de téléphone sous la carte pour consulter vos tampons et boissons gratuites.',
         ls3Title: 'Profitez de la boisson offerte', ls3DescHtml: 'Choisissez librement : <strong>café chaud ou glacé</strong> ou <strong>un jus de votre choix</strong>.',
         loyaltyOrderBtn: 'Commander un café',
         loyaltyAskBtn: 'Demander via WhatsApp',
-        loyaltyNoteHtml: '<strong>Note :</strong> Ce compteur numérique vous aide uniquement à suivre vos achats sur votre téléphone ; la boisson gratuite est validée avec la carte tamponnée en caisse au <strong>Café Niagara — Meknès</strong>.',
+        loyaltyNoteHtml: '<strong>Note :</strong> Cette carte est en lecture seule ; l’ajout des tampons et la validation des boissons gratuites sont effectués exclusivement par l’équipe du <strong>Café Niagara — Meknès</strong>.',
         loyaltyAddStamp: '+ Ajouter 1 café',
         loyaltyReset: 'Réinitialiser',
         loyaltyClaimTitle: 'Bravo ! 6 tampons complétés — choisissez votre cadeau :',
@@ -3559,8 +3666,8 @@
       setElText('#loyaltyOrderLabel', t('loyaltyOrderBtn'));
       setElText('#loyaltyAskLabel', t('loyaltyAskBtn'));
       setElHtml('.loyalty-note', t('loyaltyNoteHtml'));
-      setElText('#loyaltyAddStampBtn', t('loyaltyAddStamp'));
-      setElText('#loyaltyResetBtn', t('loyaltyReset'));
+      setElText('#loyaltyCheckBtn', state.lang === 'fr' ? 'Vérifier' : 'تحقق');
+      if ($('#loyaltyPhoneInput')) $('#loyaltyPhoneInput').setAttribute('aria-label', state.lang === 'fr' ? 'Numéro de téléphone' : 'رقم الهاتف للتحقق من بطاقة الوفاء');
       setElText('#loyaltyClaimBox > p', t('loyaltyClaimTitle'));
       setElText('#claimCoffeeWa', t('claimCoffee'));
       setElText('#claimJuiceWa', t('claimJuice'));
@@ -4182,7 +4289,7 @@
           </button>`;
 
         $('#backToCartBtn').addEventListener('click', () => { state.checkoutStep = 'cart'; renderDrawer(); });
-        $('#submitOrderBtn').addEventListener('click', () => {
+        $('#submitOrderBtn').addEventListener('click', async () => {
           const name = $('#custName').value.trim();
           const phone = $('#custPhone').value.trim();
           const loc = $('#custLoc') ? $('#custLoc').value.trim() : '';
@@ -4197,6 +4304,27 @@
           }
           if (!valid) return;
 
+          const submitBtn = $('#submitOrderBtn');
+          submitBtn.disabled = true;
+
+          const orderItems = state.cart.map(c => {
+            const meta = MENU_ITEMS.find(m => m.id === c.itemId);
+            const cat = meta ? meta.category : 'other';
+            const isCoffee = (cat === 'hot' || cat === 'iced');
+            return {
+              ...c,
+              name: entryName(c),
+              quantity: c.qty,
+              category: cat,
+              is_coffee: isCoffee,
+              unit_price: c.unitPrice,
+              options: entryOptions(c),
+              note: c.note || null,
+              displayName: entryName(c),
+              displayOpts: entryOptions(c)
+            };
+          });
+
           const order = {
             id: `NG-${Math.floor(1000 + Math.random() * 9000)}`,
             createdAt: new Date().toLocaleString(isFr ? 'fr-MA' : 'ar-MA', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }),
@@ -4205,15 +4333,49 @@
             type: typeLabel,
             location: loc,
             payment: payMethod,
-            items: state.cart.map(c => ({ ...c, displayName: entryName(c), displayOpts: entryOptions(c) })),
+            items: orderItems,
             subtotal, delivery, total
           };
+
+          const { url: waUrl } = buildOrderWaUrl(order);
+          const supaPayload = {
+            order_code: order.id,
+            customer_name: name,
+            phone,
+            order_type: typeLabel,
+            location: loc || null,
+            payment_method: payMethod,
+            items: orderItems.map(it => ({
+              name: it.name,
+              quantity: it.quantity,
+              category: it.category,
+              is_coffee: it.is_coffee,
+              unit_price: it.unit_price,
+              options: it.options,
+              note: it.note
+            })),
+            subtotal,
+            delivery_fee: delivery,
+            total,
+            notes: orderItems.filter(it => it.note).map(it => `${it.name}: ${it.note}`).join(' | ') || null,
+            status: 'new'
+          };
+
+          try {
+            const sb = await getNiagaraSupa();
+            if (sb && typeof sb.submitOrderWithWhatsapp === 'function') {
+              await sb.submitOrderWithWhatsapp(supaPayload, waUrl);
+            } else {
+              window.open(waUrl, '_blank', 'noopener,noreferrer');
+            }
+          } catch (_) {
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+          }
+
           state.orders.unshift(order);
           state.cart = [];
           state.checkoutStep = 'cart';
           syncCartUI();
-          const { url: waUrl } = buildOrderWaUrl(order);
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
           showOrderConfirmation(order);
         });
       }
@@ -4300,7 +4462,6 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
             <span>${t('openWaSend')}</span>
           </a>
-          ${coffeeQty > 0 ? `<button class="btn-secondary" id="stampOrderBtn" style="width:100%;border-color:color-mix(in srgb, var(--brass) 50%, var(--border));">${isFr ? `Ajouter ${coffeeQty} tampon(s) à ma carte numérique` : `إضافة ${coffeeQty} ختم إلى بطاقتي الرقمية`}</button>` : ''}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button class="btn-secondary" id="copyWaOrderBtn">${t('copyMsg')}</button>
             <button class="btn-primary" id="closeConfirmBtn">${t('done')}</button>
@@ -4314,16 +4475,7 @@
         }).catch(() => toast(isFr ? 'Retrouvez votre commande dans l’historique' : 'يمكنك مراجعة طلبك من أيقونة "طلباتي السابقة"'));
       });
       $('#closeConfirmBtn').addEventListener('click', closeAllOverlays);
-      $('#stampOrderBtn')?.addEventListener('click', (e) => {
-        loyaltyStamps = Math.min(6, loyaltyStamps + coffeeQty);
-        saveLoyalty();
-        renderLoyaltyCard();
-        e.currentTarget.disabled = true;
-        e.currentTarget.textContent = isFr ? `Carte mise à jour (${loyaltyStamps}/6) ✓` : `تم التحديث (${loyaltyStamps}/6 أختام) ✓`;
-        toast(loyaltyStamps === 6
-          ? (isFr ? 'Bravo ! Carte de fidélité complétée (6/6)' : 'مبروك! أكملت بطاقة الوفاء 6/6')
-          : (isFr ? `Tampons ajoutés : ${loyaltyStamps}/6` : `تمت إضافة الأختام — رصيدك الآن ${loyaltyStamps}/6`));
-      });
+
 
       setTimeout(() => {
         const p = $('#stepPrep'), r = $('#stepReady');
@@ -4472,19 +4624,20 @@
     });
 
 
-    // ---------- Loyalty Card (6 Coffees = 7th or Juice Free) ----------
-
-    function saveLoyalty() {
-      try { localStorage.setItem('niagara_loyalty_stamps', String(loyaltyStamps)); } catch (_) {}
-    }
-
+    // ---------- Loyalty Card (Read-Only + Supabase Lookup by Phone) ----------
     function renderLoyaltyCard() {
       const grid = $('#stampsGrid');
       if (!grid) return;
+      const isFr = state.lang === 'fr';
+      const stamps = loyaltyCardData ? Math.max(0, Math.min(6, Number(loyaltyCardData.stamps_count || 0))) : 0;
+      const freeDrinks = loyaltyCardData ? Math.max(0, Number(loyaltyCardData.free_drinks_available || 0)) : 0;
+      loyaltyStamps = stamps;
+
+      // Strictly read-only circles (no click / no manual increment or decrement by customer)
       grid.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
-        const stamped = num <= loyaltyStamps;
+        const stamped = num <= stamps;
         return `
-          <button type="button" class="stamp-btn ${stamped ? 'stamped' : ''}" data-stamp="${num}" aria-pressed="${stamped}" aria-label="ختم رقم ${num}">
+          <div class="stamp-btn readonly ${stamped ? 'stamped' : ''}" role="img" aria-label="${isFr ? `Tampon ${num} ${stamped ? 'validé' : 'vide'}` : `ختم رقم ${num} ${stamped ? 'مكتمل' : 'فارغ'}`}">
             <span class="stamp-num tabular">${num}</span>
             <span class="stamp-x" aria-hidden="true">
               <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
@@ -4492,34 +4645,39 @@
                 <path d="M26 8 L10 28"/>
               </svg>
             </span>
-          </button>`;
+          </div>`;
       }).join('');
 
-      grid.querySelectorAll('[data-stamp]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const n = +btn.dataset.stamp;
-          loyaltyStamps = (loyaltyStamps === n) ? n - 1 : n;
-          saveLoyalty();
-          renderLoyaltyCard();
-          if (loyaltyStamps === 6) {
-            toast('مبروك! أكملت 6 أختام — مشروبك السابع أو عصيرك مجاني');
-          }
-        });
-      });
-
-      const remaining = 6 - loyaltyStamps;
-      const pct = Math.round((loyaltyStamps / 6) * 100);
+      const remaining = 6 - stamps;
+      const pct = Math.round((stamps / 6) * 100);
+      const hasFree = freeDrinks > 0;
       $('#loyaltyPctText').textContent = `${pct}%`;
       $('#loyaltyBarFill').style.width = `${pct}%`;
-      $('#loyaltyBarFill').classList.toggle('full', loyaltyStamps === 6);
-      $('#stampFreeBadge').classList.toggle('unlocked', loyaltyStamps === 6);
-      $('#freeTitle').textContent = loyaltyStamps === 6 ? t('freeUnlocked') : 'GRATUIT';
-      $('#freeSubtitle').textContent = loyaltyStamps === 6 ? t('freeSubUnlocked') : t('freeSubLocked');
-      $('#loyaltyProgressText').textContent = state.lang === 'fr'
-        ? (loyaltyStamps === 6 ? '6 / 6 tampons • Cadeau prêt !' : `${loyaltyStamps} / 6 tampons • encore ${remaining} ${remaining === 1 ? 'café' : 'cafés'}`)
-        : (loyaltyStamps === 6 ? '6 / 6 أختام • هديتك جاهزة!' : `${loyaltyStamps} / 6 أختام • باقي ${remaining} ${remaining === 1 ? 'مشروب' : 'مشروبات'}`);
-      $('#loyaltyClaimBox').classList.toggle('show', loyaltyStamps === 6);
+      $('#loyaltyBarFill').classList.toggle('full', hasFree || stamps === 6);
+      $('#stampFreeBadge').classList.toggle('unlocked', hasFree);
+      $('#freeTitle').textContent = hasFree ? t('freeUnlocked') : 'GRATUIT';
+      $('#freeSubtitle').textContent = hasFree
+        ? (isFr ? `${freeDrinks} boisson(s) offerte(s)` : `${freeDrinks} مشروب مجاني`)
+        : t('freeSubLocked');
 
+      const custHead = $('#loyaltyCustomerHead');
+      if (loyaltyCardData) {
+        custHead.classList.remove('hidden');
+        $('#loyaltyCustomerName').textContent = loyaltyCardData.customer_name || (isFr ? 'Client fidèle' : 'زبون وفي');
+        $('#loyaltyFreeCountBadge').textContent = isFr
+          ? `${freeDrinks} offert(s)`
+          : `${freeDrinks} مجاني متاح`;
+        $('#loyaltyProgressText').textContent = isFr
+          ? `${stamps} / 6 tampons • encore ${remaining} ${remaining === 1 ? 'café' : 'cafés'}`
+          : `${stamps} / 6 أختام • باقي ${remaining} ${remaining === 1 ? 'مشروب' : 'مشروبات'}`;
+      } else {
+        custHead.classList.add('hidden');
+        $('#loyaltyProgressText').textContent = isFr
+          ? `0 / 6 tampons • lecture seule`
+          : `0 / 6 أختام • للعرض فقط`;
+      }
+
+      $('#loyaltyClaimBox').classList.toggle('show', hasFree);
       $('#claimCoffeeWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waClaimCoffee'))}`;
       $('#claimJuiceWa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waClaimJuice'))}`;
       $('#loyaltyAskWaBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t('waAskCard'))}`;
@@ -4528,28 +4686,64 @@
     function countCoffeeInItems(items) {
       return items.reduce((sum, entry) => {
         const meta = MENU_ITEMS.find(m => m.id === entry.itemId);
-        return sum + ((meta && (meta.category === 'hot' || meta.category === 'iced')) ? entry.qty : 0);
+        const isCof = entry.is_coffee || (meta && (meta.category === 'hot' || meta.category === 'iced'));
+        return sum + (isCof ? Number(entry.qty ?? entry.quantity ?? 0) : 0);
       }, 0);
     }
 
-    $('#loyaltyAddStampBtn')?.addEventListener('click', () => {
-      if (loyaltyStamps < 6) {
-        loyaltyStamps += 1;
-        saveLoyalty();
-        renderLoyaltyCard();
-        toast(loyaltyStamps === 6
-          ? 'مبروك! أكملت 6 أختام — اختر هديتك المجانية الآن'
-          : `تم تسجيل ختم (${loyaltyStamps}/6) في بطاقة الوفاء`);
-      } else {
-        toast('بطاقتك مكتملة (6/6) — اختر هديتك أو صفّر العدّاد لبطاقة جديدة');
-      }
-    });
+    $('#loyaltyLookupForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const isFr = state.lang === 'fr';
+      const rawPhone = $('#loyaltyPhoneInput').value.trim();
+      const msgEl = $('#loyaltyStatusMsg');
+      const btn = $('#loyaltyCheckBtn');
 
-    $('#loyaltyResetBtn')?.addEventListener('click', () => {
-      loyaltyStamps = 0;
-      saveLoyalty();
-      renderLoyaltyCard();
-      toast('تم تصفير عدّاد بطاقة الوفاء لبطاقة جديدة');
+      if (rawPhone.replace(/\D/g, '').length < 8) {
+        msgEl.className = 'lcard-status-msg err';
+        msgEl.textContent = isFr ? 'Veuillez entrer un numéro de téléphone valide.' : 'يرجى إدخال رقم هاتف صحيح.';
+        return;
+      }
+
+      btn.disabled = true;
+      msgEl.className = 'lcard-status-msg';
+      msgEl.textContent = isFr ? 'Recherche de votre carte...' : 'جاري البحث عن بطاقتك...';
+
+      try {
+        const sb = await getNiagaraSupa();
+        if (!sb || typeof sb.fetchCustomerLoyaltyCard !== 'function') {
+          throw new Error('MODULE_UNAVAILABLE');
+        }
+        const { card, error } = await sb.fetchCustomerLoyaltyCard(rawPhone);
+        if (error) {
+          loyaltyCardData = null;
+          renderLoyaltyCard();
+          msgEl.className = 'lcard-status-msg err';
+          msgEl.textContent = (error.code === '42501')
+            ? (isFr ? 'Vérification temporairement indisponible — demandez au comptoir.' : 'الاستعلام غير مفعّل بعد على الخادم — تحقق عبر الكاشير أو واتساب.')
+            : (isFr ? 'Impossible de vérifier pour le moment.' : 'تعذر التحقق حالياً، حاول بعد قليل.');
+          return;
+        }
+        if (!card) {
+          loyaltyCardData = null;
+          renderLoyaltyCard();
+          msgEl.className = 'lcard-status-msg err';
+          msgEl.textContent = isFr ? 'Aucune carte trouvée pour ce numéro.' : 'لم يتم العثور على بطاقة وفاء بهذا الرقم.';
+          return;
+        }
+        loyaltyCardData = card;
+        renderLoyaltyCard();
+        msgEl.className = 'lcard-status-msg ok';
+        msgEl.textContent = isFr
+          ? `Carte trouvée : ${card.stamps_count} / 6 tampons • ${card.free_drinks_available} offert(s)`
+          : `تم العثور على بطاقتك: ${card.stamps_count} / 6 أختام • ${card.free_drinks_available} مشروب مجاني`;
+      } catch (_) {
+        loyaltyCardData = null;
+        renderLoyaltyCard();
+        msgEl.className = 'lcard-status-msg err';
+        msgEl.textContent = isFr ? 'Erreur de connexion. Vérifiez votre internet.' : 'تعذر الاتصال بالشبكة. تحقق من الإنترنت وحاول مجدداً.';
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     renderLoyaltyCard();

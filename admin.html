@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | مقهى Niagara — مكناس</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F3EC;
+      --bg-alt: #EFE9DF;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EEE5;
+      --ink: #1D1611;
+      --muted: #6A5E54;
+      --border: #E3DACD;
+      --teal: #1D5A51;
+      --teal-hover: #14433C;
+      --teal-soft: #E5EFED;
+      --brass: #B48349;
+      --brass-soft: #F5ECDF;
+      --danger: #B33B2E;
+      --danger-soft: rgba(179, 59, 46, 0.12);
+      --success: #1D6E48;
+      --success-soft: rgba(29, 110, 72, 0.12);
+      --info: #22608C;
+      --info-soft: rgba(34, 96, 140, 0.12);
+      --shadow-sm: 0 2px 10px rgba(29, 22, 17, 0.05);
+      --shadow-md: 0 12px 32px rgba(29, 22, 17, 0.09);
+      --shadow-lg: 0 24px 60px rgba(29, 22, 17, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: 'Tajawal', 'Cairo', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+      --font-brand: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #14100D;
+      --bg-alt: #1C1713;
+      --surface: #211B16;
+      --surface-soft: #2A231C;
+      --ink: #F5EFE6;
+      --muted: #B6A99A;
+      --border: #362D25;
+      --teal: #3B9385;
+      --teal-hover: #4AA899;
+      --teal-soft: rgba(59, 147, 133, 0.18);
+      --brass: #D4A165;
+      --brass-soft: rgba(212, 161, 101, 0.16);
+      --danger: #E06B5E;
+      --danger-soft: rgba(224, 107, 94, 0.16);
+      --success: #46B27E;
+      --success-soft: rgba(70, 178, 126, 0.16);
+      --info: #62A7DA;
+      --info-soft: rgba(98, 167, 218, 0.16);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.52);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    a { color: inherit; text-decoration: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 18px; }
+
+    /* ---------- LOGIN VIEW ---------- */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 12% 18%, var(--teal-soft) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, var(--brass-soft) 0%, transparent 45%),
+        var(--bg);
+    }
+
+    .login-card {
+      width: min(430px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(29, 90, 81, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-en {
+      font-family: var(--font-brand);
+      font-size: 1.24rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      display: block;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--brass);
+      font-weight: 700;
+      display: block;
+    }
+
+    .login-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 22px 0 4px;
+    }
+
+    .login-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field-input:focus, .field-select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap .field-input { padding-left: 13px; padding-right: 42px; }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 11px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 16px rgba(29, 90, 81, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-brass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--brass-soft);
+      color: var(--brass);
+      border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: all 0.18s ease;
+    }
+    .btn-brass:hover:not(:disabled) { background: var(--brass); color: #fff; }
+    .btn-brass:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: all 0.18s ease;
+    }
+    .btn-success:hover:not(:disabled) { background: var(--success); color: #fff; }
+    .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-box.error { background: var(--danger-soft); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
+    .alert-box.info { background: var(--teal-soft); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 30%, transparent); }
+
+    /* ---------- DASHBOARD HEADER ---------- */
+    .dash-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .dash-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .live-pill.connecting { background: var(--brass-soft); color: var(--brass); }
+    .live-pill.offline { background: var(--danger-soft); color: var(--danger); }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .icon-btn.muted { opacity: 0.55; }
+
+    /* ---------- TABS ---------- */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 22px 0 18px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .tab-count {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: rgba(255,255,255,0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-btn:not(.active) .tab-count {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* ---------- KPI CARDS ---------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-value.teal { color: var(--teal); }
+    .kpi-value.brass { color: var(--brass); }
+    .kpi-value.success { color: var(--success); }
+
+    /* ---------- TOOLBAR ---------- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .filter-pill.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .search-input {
+      height: 40px;
+      min-width: 240px;
+      flex: 0 1 300px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+
+    /* ---------- ORDERS GRID ---------- */
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .order-card.is-new {
+      border-color: var(--brass);
+    }
+
+    .card-flash {
+      animation: cardFlash 1.9s ease;
+    }
+
+    @keyframes cardFlash {
+      0% { box-shadow: 0 0 0 4px rgba(212, 161, 101, 0.55); border-color: var(--brass); }
+      50% { box-shadow: 0 0 0 6px rgba(29, 90, 81, 0.35); border-color: var(--teal); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+
+    .order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .order-code {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--teal);
+    }
+
+    .order-time {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status-new { background: var(--brass-soft); color: var(--brass); }
+    .status-preparing { background: var(--info-soft); color: var(--info); }
+    .status-ready { background: var(--teal-soft); color: var(--teal); }
+    .status-delivered { background: var(--success-soft); color: var(--success); }
+
+    .order-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .order-meta strong { color: var(--ink); }
+
+    .order-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+    }
+
+    .order-item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .coffee-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--brass-soft);
+      color: var(--brass);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-inline-start: 4px;
+    }
+
+    .order-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .order-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .status-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    /* ---------- LOYALTY CARDS GRID ---------- */
+    .loyalty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+
+    .lcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .lcard-name { font-size: 1.02rem; font-weight: 800; }
+    .lcard-phone { font-size: 0.84rem; color: var(--muted); }
+
+    .free-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .free-badge.has-free {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .mini-stamps {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .mini-dot {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .mini-dot.filled {
+      border-color: var(--brass);
+      background: linear-gradient(145deg, #E7B887 0%, #B48349 100%);
+      color: #1D1611;
+    }
+
+    .lcard-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 11, 8, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ---------- TOAST ---------- */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: min(390px, 92vw);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1D1611;
+      color: #FBF7F2;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+    html[data-theme="dark"] .toast { background: #F5EFE6; color: #1A1410; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .loyalty-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .orders-grid, .loyalty-grid { grid-template-columns: 1fr; }
+      .search-input { width: 100%; flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <path d="M6 2v3M10 2v3M14 2v3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-en">NIAGARA</span>
+          <span class="brand-sub">لوحة الإدارة — مكناس</span>
+        </span>
+      </div>
+
+      <h1 class="login-title">تسجيل دخول الإدارة</h1>
+      <p class="login-desc">سجّل دخولك لمتابعة الطلبات المباشرة وإدارة بطاقات الوفاء.</p>
+
+      <div class="alert-box error" id="loginError"></div>
+
+      <form id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">البريد الإلكتروني</label>
+          <input class="field-input" id="loginEmail" type="email" dir="ltr" required autocomplete="email" placeholder="admin@niagaracafe.ma" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">كلمة المرور</label>
+          <div class="pw-wrap">
+            <input class="field-input" id="loginPassword" type="password" dir="ltr" required autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="إظهار أو إخفاء كلمة المرور">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="loginSubmit" style="width:100%;margin-top:6px;">دخول للوحة التحكم</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:0.84rem;color:var(--muted);">
+        <a href="./index.html" style="color:var(--teal);font-weight:700;">← العودة للموقع</a>
+        <button type="button" id="loginThemeBtn" style="font-weight:700;">الوضع المسائي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <div id="dashView" class="hidden">
+    <header class="dash-header">
+      <div class="container dash-header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <path d="M6 2v3M10 2v3M14 2v3"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand-en">NIAGARA</span>
+            <span class="brand-sub">لوحة التحكم المباشرة</span>
+          </span>
+        </div>
+
+        <div class="header-tools">
+          <span class="live-pill connecting" id="livePill">
+            <span class="live-dot"></span>
+            <span id="livePillText">جاري الاتصال...</span>
+          </span>
+          <button class="icon-btn" id="soundToggle" title="تشغيل أو كتم تنبيه الصوت" aria-label="تنبيه الصوت">
+            <svg id="soundOnIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="soundOffIco" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="dashThemeBtn" title="تبديل المظهر" aria-label="تبديل المظهر">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+          <a href="./index.html" class="btn-secondary">الموقع</a>
+          <button class="btn-secondary" id="logoutBtn">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="tabs-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" role="tab" data-tab="orders">
+            <span>الطلبات</span>
+            <span class="tab-count tabular" id="ordersCountBadge">0</span>
+          </button>
+          <button class="tab-btn" role="tab" data-tab="loyalty">
+            <span>بطاقات الوفاء</span>
+            <span class="tab-count tabular" id="loyaltyCountBadge">0</span>
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-secondary" id="refreshBtn">تحديث البيانات</button>
+          <button class="btn-primary hidden" id="addCardOpenBtn" style="height:38px;padding:0 14px;font-size:0.86rem;">+ بطاقة جديدة</button>
+        </div>
+      </div>
+
+      <div class="alert-box error" id="dashError"></div>
+
+      <!-- TAB 1: ORDERS -->
+      <section id="tabOrders">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي الطلبات</div>
+            <div class="kpi-value tabular" id="kpiTotalOrders">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">طلبات جديدة</div>
+            <div class="kpi-value brass tabular" id="kpiNewOrders">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">قيد التحضير / جاهز</div>
+            <div class="kpi-value teal tabular" id="kpiActiveOrders">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">مجموع المبيعات</div>
+            <div class="kpi-value success tabular" id="kpiRevenue" dir="ltr" style="text-align:right;">0 DH</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-pills" id="orderStatusFilters">
+            <button class="filter-pill active" data-status="all">الكل</button>
+            <button class="filter-pill" data-status="new">جديد</button>
+            <button class="filter-pill" data-status="preparing">قيد التحضير</button>
+            <button class="filter-pill" data-status="ready">جاهز</button>
+            <button class="filter-pill" data-status="delivered">مُسلّم</button>
+          </div>
+          <input class="search-input" type="search" id="ordersSearch" placeholder="ابحث بالاسم، الهاتف، أو رقم الطلب..." />
+        </div>
+
+        <div class="orders-grid" id="ordersGrid"></div>
+      </section>
+
+      <!-- TAB 2: LOYALTY CARDS -->
+      <section id="tabLoyalty" class="hidden">
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي البطاقات</div>
+            <div class="kpi-value tabular" id="kpiTotalCards">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">مجموع الأختام الحالية</div>
+            <div class="kpi-value brass tabular" id="kpiTotalStamps">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">مشروبات مجانية متاحة</div>
+            <div class="kpi-value success tabular" id="kpiFreeDrinks">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <span style="font-size:0.86rem;color:var(--muted);font-weight:600;">كل 6 أختام تتحول تلقائياً إلى <strong>+1 مشروب مجاني</strong>.</span>
+          <input class="search-input" type="search" id="loyaltySearch" placeholder="بحث فوري بالاسم أو رقم الهاتف..." />
+        </div>
+
+        <div class="loyalty-grid" id="loyaltyGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add New Loyalty Card Modal -->
+  <div class="modal-backdrop" id="addCardModal">
+    <div class="modal-card">
+      <h2 style="font-size:1.18rem;font-weight:800;margin-bottom:4px;">إضافة بطاقة وفاء جديدة</h2>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">سجّل زبوناً جديداً لبدء تجميع أختام القهوة.</p>
+      <form id="addCardForm">
+        <div class="field-group">
+          <label class="field-label" for="newCardName">اسم الزبون *</label>
+          <input class="field-input" id="newCardName" required placeholder="مثال: أمين العمراني" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newCardPhone">رقم الهاتف *</label>
+          <input class="field-input" id="newCardPhone" type="tel" dir="ltr" required placeholder="06 XX XX XX XX" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button type="submit" class="btn-primary" style="flex:1;">حفظ البطاقة</button>
+          <button type="button" class="btn-secondary" id="addCardCancelBtn">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="./supabase-config.js"></script>
+  <script type="module">
+    import { supabase, normalizePhone } from './niagara-supabase.js';
+
+    const $ = (sel) => document.querySelector(sel);
+    const fmt = (n) => `\u2066${Math.round(Number(n) || 0)} DH\u2069`;
+    const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const STATUS_LABELS = {
+      new: 'جديد',
+      preparing: 'قيد التحضير',
+      ready: 'جاهز',
+      delivered: 'مُسلّم'
+    };
+
+    const state = {
+      tab: 'orders',
+      orders: [],
+      loyalty: [],
+      orderStatusFilter: 'all',
+      orderSearch: '',
+      loyaltySearch: '',
+      soundOn: true,
+      theme: localStorage.getItem('niagara_theme') === 'dark' ? 'dark' : 'light',
+      channels: []
+    };
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('niagara_theme', t);
+      $('#loginThemeBtn').textContent = t === 'dark' ? 'الوضع النهاري' : 'الوضع المسائي';
+    }
+    applyTheme(state.theme);
+
+    function toast(msg) {
+      const wrap = $('#toastWrap');
+      while (wrap.children.length >= 2) wrap.firstChild.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${esc(msg)}</span><span style="color:#E7C28D;font-size:0.78rem;">Niagara</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    function playAlertChime() {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [660, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.38);
+        });
+      } catch (_) {}
+    }
+
+    function showError(sel, msg) {
+      const el = $(sel);
+      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function setLiveStatus(mode, text) {
+      const pill = $('#livePill');
+      pill.className = `live-pill ${mode === 'live' ? '' : mode}`;
+      $('#livePillText').textContent = text;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('ar-MA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch (_) { return iso; }
+    }
+
+    // ---------- Auth Flow ----------
+    function showLogin() {
+      cleanupRealtime();
+      $('#dashView').classList.add('hidden');
+      $('#loginView').classList.remove('hidden');
+    }
+
+    async function showDashboard() {
+      $('#loginView').classList.add('hidden');
+      $('#dashView').classList.remove('hidden');
+      await loadAllData();
+      subscribeRealtime();
+    }
+
+    $('#pwToggle').addEventListener('click', () => {
+      const inp = $('#loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    $('#loginThemeBtn').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    $('#dashThemeBtn').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+    $('#soundToggle').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      $('#soundOnIco').classList.toggle('hidden', !state.soundOn);
+      $('#soundOffIco').classList.toggle('hidden', state.soundOn);
+      $('#soundToggle').classList.toggle('muted', !state.soundOn);
+      toast(state.soundOn ? 'تم تشغيل تنبيه الصوت للطلبات الجديدة' : 'تم كتم تنبيه الصوت');
+      if (state.soundOn) playAlertChime();
+    });
+
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabase) return showError('#loginError', 'إعدادات Supabase غير متوفرة.');
+      showError('#loginError', '');
+      const btn = $('#loginSubmit');
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: $('#loginEmail').value.trim(),
+          password: $('#loginPassword').value
+        });
+        if (error) {
+          showError('#loginError', error.message === 'Invalid login credentials'
+            ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+            : error.message);
+        }
+      } catch (err) {
+        showError('#loginError', 'تعذر الاتصال بالخادم، حاول مجدداً.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'دخول للوحة التحكم';
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      if (supabase) await supabase.auth.signOut();
+      showLogin();
+    });
+
+    // ---------- Data Loading ----------
+    async function loadAllData() {
+      showError('#dashError', '');
+      await Promise.all([loadOrders(), loadLoyalty()]);
+    }
+
+    async function loadOrders() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) {
+        showError('#dashError', `تعذر تحميل الطلبات: ${error.message}`);
+        return;
+      }
+      state.orders = Array.isArray(data) ? data : [];
+      renderOrders();
+    }
+
+    async function loadLoyalty() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from('loyalty_cards')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      if (error) {
+        // Fallback if updated_at column does not exist
+        const fb = await supabase.from('loyalty_cards').select('*');
+        if (fb.error) {
+          showError('#dashError', `تعذر تحميل بطاقات الوفاء: ${fb.error.message}`);
+          return;
+        }
+        state.loyalty = Array.isArray(fb.data) ? fb.data : [];
+      } else {
+        state.loyalty = Array.isArray(data) ? data : [];
+      }
+      renderLoyalty();
+    }
+
+    // ---------- Orders Rendering & Actions ----------
+    function renderOrders(flashId = null) {
+      const total = state.orders.length;
+      const newCount = state.orders.filter(o => (o.status || 'new') === 'new').length;
+      const activeCount = state.orders.filter(o => o.status === 'preparing' || o.status === 'ready').length;
+      const revenue = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+
+      $('#ordersCountBadge').textContent = newCount > 0 ? newCount : total;
+      $('#kpiTotalOrders').textContent = total;
+      $('#kpiNewOrders').textContent = newCount;
+      $('#kpiActiveOrders').textContent = activeCount;
+      $('#kpiRevenue').textContent = fmt(revenue);
+
+      const q = state.orderSearch.trim().toLowerCase();
+      const filtered = state.orders.filter(o => {
+        const st = o.status || 'new';
+        if (state.orderStatusFilter !== 'all' && st !== state.orderStatusFilter) return false;
+        if (!q) return true;
+        return [o.customer_name, o.phone, o.order_code, o.location]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        $('#ordersGrid').innerHTML = `<div class="empty-state">لا توجد طلبات مطابقة حالياً.</div>`;
+        return;
+      }
+
+      $('#ordersGrid').innerHTML = filtered.map(o => {
+        const st = STATUS_LABELS[o.status] ? o.status : 'new';
+        const items = Array.isArray(o.items) ? o.items : [];
+        const waDigits = normalizePhone(o.phone || '').replace(/^\+/, '');
+        const isFlash = flashId && String(o.id) === String(flashId);
+        return `
+          <article class="order-card ${st === 'new' ? 'is-new' : ''} ${isFlash ? 'card-flash' : ''}" data-oid="${esc(o.id)}">
+            <div class="order-head">
+              <div>
+                <div class="order-code tabular" dir="ltr">#${esc(o.order_code || String(o.id).slice(0, 6))}</div>
+                <div class="order-time">${formatTime(o.created_at)}</div>
+              </div>
+              <span class="status-badge status-${st}">${STATUS_LABELS[st]}</span>
+            </div>
+
+            <div class="order-meta">
+              <span><strong>${esc(o.customer_name || 'زبون')}</strong></span>
+              <a href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer" dir="ltr" class="tabular" style="color:var(--teal);font-weight:700;">${esc(o.phone || '')}</a>
+              <span>${esc(o.order_type || '')}${o.location ? ` (${esc(o.location)})` : ''}</span>
+              ${o.payment_method ? `<span>${esc(o.payment_method)}</span>` : ''}
+            </div>
+
+            <ul class="order-items">
+              ${items.map(it => {
+                const isCoffee = Boolean(it.is_coffee || it.category === 'hot' || it.category === 'iced');
+                const qty = it.quantity ?? it.qty ?? 1;
+                return `
+                  <li class="order-item-row">
+                    <span>
+                      <strong>${esc(qty)}×</strong> ${esc(it.name)}
+                      ${isCoffee ? '<span class="coffee-tag">قهوة</span>' : ''}
+                      ${it.options ? `<br/><small style="color:var(--muted);">${esc(it.options)}</small>` : ''}
+                      ${it.note ? `<br/><small style="color:var(--brass);">ملاحظة: ${esc(it.note)}</small>` : ''}
+                    </span>
+                    ${it.unit_price ? `<span class="tabular" style="color:var(--muted);font-size:0.82rem;">${fmt(Number(it.unit_price) * Number(qty))}</span>` : ''}
+                  </li>`;
+              }).join('')}
+            </ul>
+
+            <div class="order-foot">
+              <div class="order-total tabular">${fmt(o.total)}</div>
+              <select class="status-select" data-order-status="${esc(o.id)}" aria-label="تحديث حالة الطلب">
+                <option value="new" ${st === 'new' ? 'selected' : ''}>جديد</option>
+                <option value="preparing" ${st === 'preparing' ? 'selected' : ''}>قيد التحضير</option>
+                <option value="ready" ${st === 'ready' ? 'selected' : ''}>جاهز</option>
+                <option value="delivered" ${st === 'delivered' ? 'selected' : ''}>مُسلّم</option>
+              </select>
+            </div>
+          </article>`;
+      }).join('');
+
+      $('#ordersGrid').querySelectorAll('[data-order-status]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const id = sel.dataset.orderStatus;
+          const nextStatus = sel.value;
+          sel.disabled = true;
+          const { error } = await supabase.from('orders').update({ status: nextStatus }).eq('id', id);
+          sel.disabled = false;
+          if (error) {
+            toast(`فشل تحديث الحالة: ${error.message}`);
+            await loadOrders();
+            return;
+          }
+          const idx = state.orders.findIndex(x => String(x.id) === String(id));
+          if (idx > -1) state.orders[idx].status = nextStatus;
+          renderOrders(id);
+          toast(`تم تحديث حالة الطلب إلى: ${STATUS_LABELS[nextStatus]}`);
+        });
+      });
+    }
+
+    // ---------- Loyalty Cards Rendering & Actions ----------
+    function renderLoyalty(flashId = null) {
+      const totalCards = state.loyalty.length;
+      const totalStamps = state.loyalty.reduce((s, c) => s + Number(c.stamps_count || 0), 0);
+      const totalFree = state.loyalty.reduce((s, c) => s + Number(c.free_drinks_available || 0), 0);
+
+      $('#loyaltyCountBadge').textContent = totalCards;
+      $('#kpiTotalCards').textContent = totalCards;
+      $('#kpiTotalStamps').textContent = totalStamps;
+      $('#kpiFreeDrinks').textContent = totalFree;
+
+      const q = state.loyaltySearch.trim().toLowerCase();
+      const qNorm = normalizePhone(q).toLowerCase();
+      const filtered = state.loyalty.filter(c => {
+        if (!q) return true;
+        return String(c.customer_name || '').toLowerCase().includes(q)
+          || String(c.phone || '').toLowerCase().includes(q)
+          || (qNorm && normalizePhone(c.phone || '').toLowerCase().includes(qNorm));
+      });
+
+      if (!filtered.length) {
+        $('#loyaltyGrid').innerHTML = `<div class="empty-state">لا توجد بطاقات وفاء مطابقة حالياً.</div>`;
+        return;
+      }
+
+      $('#loyaltyGrid').innerHTML = filtered.map(c => {
+        const stamps = Math.max(0, Math.min(6, Number(c.stamps_count || 0)));
+        const free = Math.max(0, Number(c.free_drinks_available || 0));
+        const waDigits = normalizePhone(c.phone || '').replace(/^\+/, '');
+        const isFlash = flashId && (String(c.id) === String(flashId) || String(c.phone) === String(flashId));
+        return `
+          <article class="lcard ${isFlash ? 'card-flash' : ''}" data-lid="${esc(c.id)}">
+            <div class="lcard-head">
+              <div>
+                <div class="lcard-name">${esc(c.customer_name || 'زبون')}</div>
+                <a class="lcard-phone tabular" dir="ltr" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer">${esc(c.phone || '')}</a>
+              </div>
+              <span class="free-badge ${free > 0 ? 'has-free' : ''}">${free > 0 ? `${free} مجاني` : '0 مجاني'}</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
+              <span>الأختام</span>
+              <span class="tabular" dir="ltr" style="color:var(--brass);">${stamps} / 6</span>
+            </div>
+
+            <div class="mini-stamps">
+              ${[1, 2, 3, 4, 5, 6].map(n => `<span class="mini-dot tabular ${n <= stamps ? 'filled' : ''}">${n <= stamps ? '✕' : n}</span>`).join('')}
+            </div>
+
+            <div class="lcard-actions">
+              <button class="btn-brass" data-add-stamp="${esc(c.id)}">+1 ختم</button>
+              <button class="btn-success" data-redeem="${esc(c.id)}" ${free <= 0 ? 'disabled' : ''}>صرف مجاني (-1)</button>
+            </div>
+          </article>`;
+      }).join('');
+
+      $('#loyaltyGrid').querySelectorAll('[data-add-stamp]').forEach(btn => {
+        btn.addEventListener('click', () => updateLoyaltyStamp(btn.dataset.addStamp, btn));
+      });
+      $('#loyaltyGrid').querySelectorAll('[data-redeem]').forEach(btn => {
+        btn.addEventListener('click', () => redeemFreeDrink(btn.dataset.redeem, btn));
+      });
+    }
+
+    async function updateLoyaltyStamp(id, btn) {
+      const card = state.loyalty.find(c => String(c.id) === String(id));
+      if (!card) return;
+      btn.disabled = true;
+      let nextStamps = Number(card.stamps_count || 0) + 1;
+      let nextFree = Number(card.free_drinks_available || 0);
+      let unlocked = false;
+      if (nextStamps >= 6) {
+        nextStamps = 0;
+        nextFree += 1;
+        unlocked = true;
+      }
+      const { data, error } = await supabase
+        .from('loyalty_cards')
+        .update({ stamps_count: nextStamps, free_drinks_available: nextFree })
+        .eq('id', card.id)
+        .select()
+        .single();
+      btn.disabled = false;
+      if (error) {
+        toast(`فشل إضافة الختم: ${error.message}`);
+        return;
+      }
+      const idx = state.loyalty.findIndex(c => String(c.id) === String(id));
+      if (idx > -1) state.loyalty[idx] = data || { ...card, stamps_count: nextStamps, free_drinks_available: nextFree };
+      renderLoyalty(card.id);
+      toast(unlocked ? `مبروك! حصل ${card.customer_name} على مشروب مجاني (+1)` : `تمت إضافة ختم لـ ${card.customer_name} (${nextStamps}/6)`);
+    }
+
+    async function redeemFreeDrink(id, btn) {
+      const card = state.loyalty.find(c => String(c.id) === String(id));
+      if (!card || Number(card.free_drinks_available || 0) <= 0) return;
+      btn.disabled = true;
+      const nextFree = Math.max(0, Number(card.free_drinks_available || 0) - 1);
+      const { data, error } = await supabase
+        .from('loyalty_cards')
+        .update({ free_drinks_available: nextFree })
+        .eq('id', card.id)
+        .select()
+        .single();
+      btn.disabled = false;
+      if (error) {
+        toast(`فشل الصرف: ${error.message}`);
+        return;
+      }
+      const idx = state.loyalty.findIndex(c => String(c.id) === String(id));
+      if (idx > -1) state.loyalty[idx] = data || { ...card, free_drinks_available: nextFree };
+      renderLoyalty(card.id);
+      toast(`تم صرف مشروب مجاني لـ ${card.customer_name}`);
+    }
+
+    // ---------- Add New Card ----------
+    $('#addCardOpenBtn').addEventListener('click', () => $('#addCardModal').classList.add('open'));
+    $('#addCardCancelBtn').addEventListener('click', () => $('#addCardModal').classList.remove('open'));
+    $('#addCardModal').addEventListener('click', (e) => {
+      if (e.target === $('#addCardModal')) $('#addCardModal').classList.remove('open');
+    });
+    $('#addCardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#newCardName').value.trim();
+      const phone = normalizePhone($('#newCardPhone').value.trim());
+      if (!name || phone.replace(/\D/g, '').length < 8) return toast('يرجى إدخال اسم ورقم هاتف صحيحين');
+      const { data, error } = await supabase
+        .from('loyalty_cards')
+        .insert({ customer_name: name, phone, stamps_count: 0, free_drinks_available: 0 })
+        .select()
+        .single();
+      if (error) return toast(`تعذر إنشاء البطاقة: ${error.message}`);
+      if (data) state.loyalty.unshift(data);
+      $('#addCardForm').reset();
+      $('#addCardModal').classList.remove('open');
+      renderLoyalty(data?.id);
+      toast(`تمت إضافة بطاقة الوفاء لـ ${name}`);
+    });
+
+    // ---------- Realtime Subscriptions ----------
+    function cleanupRealtime() {
+      state.channels.forEach(ch => { try { supabase.removeChannel(ch); } catch (_) {} });
+      state.channels = [];
+    }
+
+    function subscribeRealtime() {
+      cleanupRealtime();
+      if (!supabase) return;
+      setLiveStatus('connecting', 'جاري الاتصال...');
+
+      const ordersChannel = supabase
+        .channel('niagara-admin-orders')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            state.orders = [payload.new, ...state.orders.filter(o => String(o.id) !== String(payload.new.id))];
+            renderOrders(payload.new.id);
+            playAlertChime();
+            toast(`طلب جديد وصل من ${payload.new.customer_name || 'زبون'}!`);
+          } else if (payload.eventType === 'UPDATE' && payload.new) {
+            const idx = state.orders.findIndex(o => String(o.id) === String(payload.new.id));
+            if (idx > -1) state.orders[idx] = payload.new; else state.orders.unshift(payload.new);
+            renderOrders(payload.new.id);
+          } else if (payload.eventType === 'DELETE' && payload.old) {
+            state.orders = state.orders.filter(o => String(o.id) !== String(payload.old.id));
+            renderOrders();
+          }
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') setLiveStatus('live', 'متصل مباشر');
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveStatus('offline', 'انقطع الاتصال');
+        });
+
+      const loyaltyChannel = supabase
+        .channel('niagara-admin-loyalty')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'loyalty_cards' }, (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            state.loyalty = [payload.new, ...state.loyalty.filter(c => String(c.id) !== String(payload.new.id))];
+            renderLoyalty(payload.new.id);
+            toast(`بطاقة وفاء جديدة: ${payload.new.customer_name || ''}`);
+          } else if (payload.eventType === 'UPDATE' && payload.new) {
+            const idx = state.loyalty.findIndex(c => String(c.id) === String(payload.new.id));
+            if (idx > -1) state.loyalty[idx] = payload.new; else state.loyalty.unshift(payload.new);
+            renderLoyalty(payload.new.id);
+          } else if (payload.eventType === 'DELETE' && payload.old) {
+            state.loyalty = state.loyalty.filter(c => String(c.id) !== String(payload.old.id));
+            renderLoyalty();
+          }
+        })
+        .subscribe();
+
+      state.channels.push(ordersChannel, loyaltyChannel);
+    }
+
+    // ---------- Tabs & Controls ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        $('#tabOrders').classList.toggle('hidden', state.tab !== 'orders');
+        $('#tabLoyalty').classList.toggle('hidden', state.tab !== 'loyalty');
+        $('#addCardOpenBtn').classList.toggle('hidden', state.tab !== 'loyalty');
+      });
+    });
+
+    $('#orderStatusFilters').querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        state.orderStatusFilter = pill.dataset.status;
+        $('#orderStatusFilters').querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderOrders();
+      });
+    });
+
+    $('#ordersSearch').addEventListener('input', (e) => { state.orderSearch = e.target.value; renderOrders(); });
+    $('#loyaltySearch').addEventListener('input', (e) => { state.loyaltySearch = e.target.value; renderLoyalty(); });
+    $('#refreshBtn').addEventListener('click', () => { loadAllData(); toast('تم تحديث البيانات'); });
+
+    // ---------- Boot ----------
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) showDashboard(); else showLogin();
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session) showDashboard();
+        if (event === 'SIGNED_OUT') showLogin();
+      });
+    } else {
+      showError('#loginError', 'لم يتم العثور على إعدادات Supabase في supabase-config.js.');
+    }
+  </script>
+</body>
+</html>
