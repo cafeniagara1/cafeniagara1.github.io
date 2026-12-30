@@ -251,6 +251,46 @@
     .btn-success:hover:not(:disabled) { background: var(--success); color: #fff; }
     .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    .btn-danger-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .btn-danger-icon:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-danger-icon:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-danger-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      width: 100%;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 24%, transparent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-danger-soft:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .order-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .alert-box {
       padding: 10px 12px;
       border-radius: 10px;
@@ -1181,12 +1221,23 @@
 
             <div class="order-foot">
               <div class="order-total tabular">${fmt(o.total_dh ?? o.total ?? 0)}</div>
-              <select class="status-select" data-order-status="${esc(o.id)}" aria-label="تحديث حالة الطلب">
-                <option value="new" ${st === 'new' ? 'selected' : ''}>جديد</option>
-                <option value="preparing" ${st === 'preparing' ? 'selected' : ''}>قيد التحضير</option>
-                <option value="ready" ${st === 'ready' ? 'selected' : ''}>جاهز</option>
-                <option value="delivered" ${st === 'delivered' ? 'selected' : ''}>مُسلّم</option>
-              </select>
+              <div class="order-controls">
+                <select class="status-select" data-order-status="${esc(o.id)}" aria-label="تحديث حالة الطلب">
+                  <option value="new" ${st === 'new' ? 'selected' : ''}>جديد</option>
+                  <option value="preparing" ${st === 'preparing' ? 'selected' : ''}>قيد التحضير</option>
+                  <option value="ready" ${st === 'ready' ? 'selected' : ''}>جاهز</option>
+                  <option value="delivered" ${st === 'delivered' ? 'selected' : ''}>مُسلّم</option>
+                </select>
+                <button type="button" class="btn-danger-icon" data-delete-order="${esc(o.id)}" title="حذف الطلب" aria-label="حذف الطلب">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" x2="10" y1="11" y2="17"/>
+                    <line x1="14" x2="14" y1="11" y2="17"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           </article>`;
       }).join('');
@@ -1211,6 +1262,36 @@
           toast(`تم تحديث حالة الطلب إلى: ${STATUS_LABELS[nextStatus]}`);
         });
       });
+
+      $('#ordersGrid').querySelectorAll('[data-delete-order]').forEach(btn => {
+        btn.addEventListener('click', () => deleteOrder(btn.dataset.deleteOrder, btn));
+      });
+    }
+
+    async function deleteOrder(orderId, btn) {
+      if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+      showError('#dashError', '');
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.from('orders').delete().eq('id', orderId);
+        if (error) {
+          console.error('[Niagara Admin] Delete order error:', error.message, error);
+          const msg = `فشل حذف الطلب: ${error.message}`;
+          showError('#dashError', msg);
+          toast(msg);
+          btn.disabled = false;
+          return;
+        }
+        state.orders = state.orders.filter(o => String(o.id) !== String(orderId));
+        renderOrders();
+        toast('تم حذف الطلب بنجاح');
+      } catch (err) {
+        console.error('[Niagara Admin] Delete order exception:', err?.message || err);
+        const msg = `خطأ غير متوقع أثناء حذف الطلب: ${err?.message || err}`;
+        showError('#dashError', msg);
+        toast(msg);
+        btn.disabled = false;
+      }
     }
 
     // ---------- Loyalty Cards Rendering & Actions ----------
@@ -1266,6 +1347,16 @@
               <button class="btn-brass" data-add-stamp="${esc(c.phone)}">+1 ختم</button>
               <button class="btn-success" data-redeem="${esc(c.phone)}" ${free <= 0 ? 'disabled' : ''}>صرف مجاني (-1)</button>
             </div>
+            <button type="button" class="btn-danger-soft" data-delete-card="${esc(c.phone)}" aria-label="حذف البطاقة">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" x2="10" y1="11" y2="17"/>
+                <line x1="14" x2="14" y1="11" y2="17"/>
+              </svg>
+              <span>حذف البطاقة</span>
+            </button>
           </article>`;
       }).join('');
 
@@ -1275,6 +1366,34 @@
       $('#loyaltyGrid').querySelectorAll('[data-redeem]').forEach(btn => {
         btn.addEventListener('click', () => redeemFreeDrink(btn.dataset.redeem, btn));
       });
+      $('#loyaltyGrid').querySelectorAll('[data-delete-card]').forEach(btn => {
+        btn.addEventListener('click', () => deleteLoyaltyCard(btn.dataset.deleteCard, btn));
+      });
+    }
+
+    async function deleteLoyaltyCard(phone, btn) {
+      if (!confirm('هل أنت متأكد من حذف هذه البطاقة نهائياً؟')) return;
+      showError('#dashError', '');
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.from('loyalty_cards').delete().eq('phone', phone);
+        if (error) {
+          console.error('[Niagara Admin] Delete loyalty card error:', error.message, error);
+          const msg = `فشل حذف البطاقة: ${error.message}`;
+          showError('#dashError', msg);
+          toast(msg);
+          btn.disabled = false;
+          return;
+        }
+        await loadLoyalty();
+        toast('تم حذف البطاقة بنجاح');
+      } catch (err) {
+        console.error('[Niagara Admin] Delete loyalty card exception:', err?.message || err);
+        const msg = `خطأ غير متوقع أثناء حذف البطاقة: ${err?.message || err}`;
+        showError('#dashError', msg);
+        toast(msg);
+        btn.disabled = false;
+      }
     }
 
     async function refetchLoyaltyRow(phone) {
