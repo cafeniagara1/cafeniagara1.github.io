@@ -2271,27 +2271,52 @@
       margin-bottom: 12px;
     }
 
-    .lcard-lookup-input {
+    .lcard-phone-group {
       flex: 1;
       min-width: 0;
+      display: flex;
+      align-items: stretch;
       height: 38px;
-      padding: 0 12px;
       border-radius: 10px;
       border: 1px solid rgba(212, 161, 101, 0.36);
       background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .lcard-phone-group:focus-within {
+      border-color: #E8B580;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .lcard-phone-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #E8B580;
+      background: rgba(212, 161, 101, 0.12);
+      border-right: 1px solid rgba(212, 161, 101, 0.28);
+      user-select: none;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .lcard-lookup-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0 11px;
+      border: none;
+      background: transparent;
       color: #F4ECE1;
       font-size: 0.88rem;
       outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
     .lcard-lookup-input::placeholder {
       color: rgba(244, 236, 225, 0.45);
-    }
-
-    .lcard-lookup-input:focus {
-      border-color: #E8B580;
-      background: rgba(255, 255, 255, 0.1);
     }
 
     .lcard-lookup-btn {
@@ -2620,7 +2645,10 @@
 
             <div class="lcard-progress-wrap">
               <form class="lcard-lookup-row" id="loyaltyLookupForm">
-                <input class="lcard-lookup-input" id="loyaltyPhoneInput" type="tel" dir="ltr" placeholder="06 XX XX XX XX" aria-label="رقم الهاتف للتحقق من بطاقة الوفاء" />
+                <div class="lcard-phone-group" dir="ltr">
+                  <span class="lcard-phone-prefix tabular" aria-hidden="true">+212</span>
+                  <input class="lcard-lookup-input tabular" id="loyaltyPhoneInput" type="tel" inputmode="numeric" dir="ltr" placeholder="612345678" aria-label="رقم الهاتف للتحقق من بطاقة الوفاء" />
+                </div>
                 <button type="submit" class="lcard-lookup-btn" id="loyaltyCheckBtn">تحقق</button>
               </form>
 
@@ -4730,11 +4758,31 @@
       const msgEl = $('#loyaltyStatusMsg');
       const btn = $('#loyaltyCheckBtn');
 
-      if (rawPhone.replace(/\D/g, '').length < 8) {
+      // 1) Strip spaces and all non-digit characters
+      let cleaned = rawPhone.replace(/\D/g, '');
+      // 2) Remove leading international prefix 00212 or 212 first
+      if (cleaned.startsWith('00212')) {
+        cleaned = cleaned.slice(5);
+      } else if (cleaned.startsWith('212')) {
+        cleaned = cleaned.slice(3);
+      }
+      // 3) Remove any leading 0 (prevents +21206...)
+      while (cleaned.startsWith('0')) {
+        cleaned = cleaned.slice(1);
+      }
+
+      if (cleaned.length !== 9) {
         msgEl.className = 'lcard-status-msg err';
-        msgEl.textContent = isFr ? 'Veuillez entrer un numéro de téléphone valide.' : 'يرجى إدخال رقم هاتف صحيح.';
+        msgEl.textContent = isFr
+          ? 'Veuillez entrer les 9 chiffres de votre numéro (ex : 612345678).'
+          : 'يرجى إدخال 9 أرقام صحيحة بدون 0 في البداية (مثال: 612345678).';
         return;
       }
+
+      const intl = `+212${cleaned}`;
+      const digits = `212${cleaned}`;
+      const local = `0${cleaned}`;
+      const phoneVariants = [intl, digits, local];
 
       btn.disabled = true;
       msgEl.className = 'lcard-status-msg';
@@ -4742,10 +4790,45 @@
 
       try {
         const sb = await getNiagaraSupa();
-        if (!sb || typeof sb.fetchCustomerLoyaltyCard !== 'function') {
+        if (!sb) {
           throw new Error('MODULE_UNAVAILABLE');
         }
-        const { card, error } = await sb.fetchCustomerLoyaltyCard(rawPhone);
+
+        let card = null;
+        let error = null;
+
+        // Try direct query using normalized +212... plus fallback formats
+        if (sb.supabase) {
+          const directRes = await sb.supabase
+            .from('loyalty_cards')
+            .select('phone, customer_name, stamps_count, free_drinks_available')
+            .in('phone', phoneVariants)
+            .limit(1)
+            .maybeSingle();
+
+          if (!directRes.error) {
+            card = directRes.data ? {
+              customer_name: directRes.data.customer_name || '',
+              phone: directRes.data.phone || intl,
+              stamps_count: Math.max(0, Math.min(6, Number(directRes.data.stamps_count ?? 0))),
+              free_drinks_available: Math.max(0, Number(directRes.data.free_drinks_available ?? 0))
+            } : null;
+          } else if (typeof sb.fetchCustomerLoyaltyCard === 'function') {
+            // Fallback to SECURITY DEFINER RPC (strict RLS) with normalized +212... format
+            const rpcRes = await sb.fetchCustomerLoyaltyCard(intl);
+            card = rpcRes.card;
+            error = rpcRes.error;
+          } else {
+            error = directRes.error;
+          }
+        } else if (typeof sb.fetchCustomerLoyaltyCard === 'function') {
+          const rpcRes = await sb.fetchCustomerLoyaltyCard(intl);
+          card = rpcRes.card;
+          error = rpcRes.error;
+        } else {
+          throw new Error('MODULE_UNAVAILABLE');
+        }
+
         if (error) {
           loyaltyCardData = null;
           renderLoyaltyCard();
